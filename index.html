@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>지구와 달의 운동 : 레트로 과학 탐험대</title>
+<style>
+  :root{
+    --bg:#101628; --panel:#161d35ee; --panel2:#232b4bee; --line:#5ef0ff;
+    --yellow:#ffd84d; --pink:#ff4fa3; --green:#6dff72; --blue:#50a7ff; --red:#ff5b5b; --white:#f8fbff;
+    --shadow:0 0 0 3px #000, 0 8px 0 #0008;
+    --px:4px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; width:100%; height:100%; overflow:hidden; background:#050814; color:var(--white); font-family:"Courier New", "D2Coding", monospace;}
+  button,input,textarea,select{font-family:inherit}
+  #app{height:100dvh; min-height:100dvh; display:flex; flex-direction:column; background:radial-gradient(circle at 50% 20%, #222c56 0, #0b1024 58%, #050814 100%);}
+  .topbar{height:48px; flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:8px 10px; border-bottom:4px solid #000; background:linear-gradient(90deg,#2b1550,#15306b,#13615b); box-shadow:0 4px 0 #0008; z-index:5}
+  .brand{display:flex; gap:8px; align-items:center; min-width:0; font-weight:900; letter-spacing:-.5px; text-shadow:2px 2px #000}
+  .brand .badge{background:var(--yellow); color:#111; border:3px solid #000; padding:3px 6px; box-shadow:3px 3px 0 #000; white-space:nowrap}
+  .brand .title{overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .top-actions{display:flex; gap:6px; align-items:center}
+  .pixel-btn{border:3px solid #000; background:#ffce31; color:#141414; font-weight:900; padding:7px 9px; cursor:pointer; box-shadow:3px 3px 0 #000; text-transform:uppercase; user-select:none}
+  .pixel-btn:hover{filter:brightness(1.08)} .pixel-btn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 #000}
+  .pixel-btn.alt{background:#5ef0ff}.pixel-btn.good{background:#6dff72}.pixel-btn.bad{background:#ff6b6b}.pixel-btn.pink{background:#ff6fc4}.pixel-btn.ghost{background:#2e375f;color:#fff}
+  .main{flex:1 1 auto; min-height:0; display:flex; gap:0; overflow:hidden}
+  .stage{position:relative; flex:1 1 auto; min-width:0; min-height:0; border-right:4px solid #000; background:#050814; overflow:hidden}
+  #spaceCanvas{width:100%; height:100%; display:block; image-rendering:pixelated; touch-action:none; background:#070b17}
+  .hud{position:absolute; pointer-events:none; z-index:3; display:flex; gap:8px; flex-wrap:wrap}
+  .hud.top-left{left:10px; top:10px; max-width:58%}.hud.top-right{right:10px; top:10px; justify-content:flex-end; max-width:44%}.hud.bottom{left:10px; right:10px; bottom:10px; align-items:flex-end; justify-content:space-between}
+  .hud-box{pointer-events:auto; background:#10172bcc; border:3px solid #000; box-shadow:4px 4px 0 #0009; padding:8px; backdrop-filter:blur(2px)}
+  .hud-title{font-size:12px; color:var(--yellow); margin-bottom:5px; text-shadow:2px 2px #000}.hud-value{font-size:18px; font-weight:900; color:#fff}
+  .progress-wrap{height:16px; width:180px; background:#050814; border:3px solid #000; overflow:hidden}.progress-bar{height:100%; width:0; background:linear-gradient(90deg,#6dff72,#5ef0ff,#ff6fc4)}
+  .panel{width:410px; max-width:42vw; min-width:350px; flex:0 0 auto; background:var(--panel); border-left:0; display:flex; flex-direction:column; min-height:0; overflow:hidden}
+  .tabs{display:flex; gap:5px; padding:8px; background:#0b1024; border-bottom:4px solid #000; overflow-x:auto; flex:0 0 auto}
+  .tab{flex:0 0 auto; border:3px solid #000; background:#252e56; color:#fff; padding:8px 10px; box-shadow:3px 3px 0 #000; font-weight:900; cursor:pointer}.tab.active{background:#ffce31;color:#111}
+  .panel-body{padding:10px; overflow:auto; min-height:0; flex:1 1 auto; display:flex; flex-direction:column; gap:10px}
+  .section{border:3px solid #000; background:#111a32e8; box-shadow:4px 4px 0 #0009; padding:10px}
+  .section h2,.section h3{margin:.1rem 0 .6rem; color:var(--yellow); text-shadow:2px 2px #000}.section h2{font-size:18px}.section h3{font-size:15px}
+  .mission-grid{display:grid; grid-template-columns:1fr 1fr; gap:6px}.mission-btn{min-height:42px; font-size:12px; text-align:left; line-height:1.25; background:#1f2a54; color:#fff}.mission-btn.active{background:#ff6fc4;color:#111}.mission-btn.done::after{content:" ✓"; color:#6dff72}
+  .info-line{font-size:13px; line-height:1.45; color:#dce8ff}.tiny{font-size:11px; color:#b6c8ff; line-height:1.35}.key{color:var(--green); font-weight:900}.warn{color:var(--yellow)}
+  label{display:block; font-size:12px; color:#dce8ff; margin:8px 0 4px} input[type="range"]{width:100%; accent-color:#ff4fa3} input[type="text"], textarea, select{width:100%; background:#080d1c; color:#fff; border:3px solid #000; padding:8px; outline:2px solid #293a75} textarea{min-height:72px; resize:vertical}.row{display:flex; gap:6px; align-items:center; flex-wrap:wrap}.row>*{min-width:0}.grow{flex:1 1 auto}
+  .flashcard{min-height:170px; display:flex; align-items:center; justify-content:center; text-align:center; cursor:pointer; border:4px solid #000; background:linear-gradient(135deg,#21346c,#4b2070); box-shadow:6px 6px 0 #000; padding:18px; font-size:18px; font-weight:900; line-height:1.45; position:relative; user-select:none}.flashcard .corner{position:absolute; top:8px; left:8px; font-size:11px; color:#5ef0ff}.flashcard.flipped{background:linear-gradient(135deg,#0d714f,#266a98)}
+  .q-card{background:#0b1125; border:4px solid #000; padding:12px; box-shadow:4px 4px 0 #0008}.q-title{color:#ffd84d; font-weight:900; margin-bottom:8px; line-height:1.45}.option{display:block; margin:7px 0; padding:9px; border:3px solid #000; background:#1d2a56; cursor:pointer}.option input{margin-right:8px}.option:hover{background:#29417e}.feedback{margin-top:8px; padding:8px; border:3px solid #000; background:#09172a; font-size:13px; line-height:1.5}.feedback.ok{outline:3px solid #6dff72}.feedback.no{outline:3px solid #ff6b6b}
+  .chip-box,.slot-box{display:flex; flex-wrap:wrap; gap:7px; min-height:46px; padding:6px; border:3px dashed #5ef0ff; background:#070c18}.chip,.drop-slot{border:3px solid #000; padding:8px 10px; background:#ffce31; color:#111; font-weight:900; cursor:grab; box-shadow:3px 3px 0 #000; user-select:none}.drop-slot{min-width:86px; min-height:42px; background:#27356b; color:#fff; display:flex; align-items:center; justify-content:center}.dragging{opacity:.55; transform:scale(1.02)}
+  .report-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}.report-grid .full{grid-column:1/-1}.print-only{display:none}
+  .toast-wrap{position:fixed; right:12px; bottom:12px; z-index:99; display:flex; flex-direction:column; gap:8px; max-width:min(420px,90vw)}.toast{border:3px solid #000; box-shadow:4px 4px 0 #000; background:#ffce31; color:#111; padding:10px; font-weight:900; line-height:1.35}.toast.bad{background:#ff6b6b}.toast.good{background:#6dff72}.toast.info{background:#5ef0ff}
+  .modal-back{position:fixed; inset:0; background:#0009; display:none; align-items:center; justify-content:center; z-index:90; padding:16px}.modal{max-width:720px; max-height:88dvh; overflow:auto; background:#121a35; color:#fff; border:4px solid #000; box-shadow:8px 8px 0 #000; padding:16px}.modal h2{color:#ffd84d; margin-top:0}.modal ul{padding-left:20px; line-height:1.55}
+  @media (max-width:768px){.topbar{height:auto; min-height:48px}.brand .title{font-size:13px}.main{flex-direction:column}.stage{min-height:46dvh; border-right:0; border-bottom:4px solid #000}.panel{width:100%; max-width:100%; min-width:0; height:54dvh}.mission-grid{grid-template-columns:1fr}.hud.top-left{max-width:66%;}.hud.top-right{max-width:42%}.hud-box{padding:6px}.hud-value{font-size:14px}.progress-wrap{width:120px}.report-grid{grid-template-columns:1fr}.top-actions .pixel-btn{font-size:12px; padding:6px}}
+  @media print{html,body{overflow:visible;background:white;color:black}.topbar,.stage,.tabs,.mission-grid,.toast-wrap,.modal-back,.pixel-btn:not(.print-keep){display:none!important}.main,.panel,.panel-body{display:block;width:100%;max-width:100%;height:auto;overflow:visible;background:white;color:black}.section{box-shadow:none;border:2px solid #000;background:white;color:black;break-inside:avoid}.print-only{display:block}.report-grid{grid-template-columns:1fr}textarea{border:1px solid #000;color:black;background:white;min-height:100px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><span class="badge">8-BIT SCIENCE</span><span class="title">지구와 달의 운동 · 계절의 변화 통합 탐험</span></div>
+    <div class="top-actions"><button class="pixel-btn alt" id="helpBtn">도움말</button><button class="pixel-btn ghost" id="muteBtn">SOUND ON</button></div>
+  </header>
+  <main class="main">
+    <section class="stage" id="stage">
+      <canvas id="spaceCanvas" aria-label="지구와 달의 운동 시뮬레이션 캔버스"></canvas>
+      <div class="hud top-left">
+        <div class="hud-box"><div class="hud-title">MISSION</div><div class="hud-value" id="hudMission">실험1</div></div>
+        <div class="hud-box"><div class="hud-title">SCORE</div><div class="hud-value" id="hudScore">0</div></div>
+      </div>
+      <div class="hud top-right">
+        <div class="hud-box"><div class="hud-title">LIFE</div><div class="hud-value" id="hudLife">♥♥♥</div></div>
+        <div class="hud-box"><div class="hud-title">TIME</div><div class="hud-value" id="hudTime">00:00</div></div>
+      </div>
+      <div class="hud bottom">
+        <div class="hud-box"><div class="hud-title">PROGRESS</div><div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div></div>
+        <div class="hud-box"><div class="hud-title">TIP</div><div class="tiny" id="hudTip">슬라이더를 움직여 현상을 관찰하세요.</div></div>
+      </div>
+    </section>
+    <aside class="panel">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="mission">실험</button>
+        <button class="tab" data-tab="cards">카드</button>
+        <button class="tab" data-tab="quiz">문제</button>
+        <button class="tab" data-tab="report">보고서</button>
+      </nav>
+      <div class="panel-body" id="panelBody"></div>
+    </aside>
+  </main>
+</div>
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="modal-back" id="modalBack"><div class="modal"><h2>사용 방법</h2><div id="modalContent"></div><button class="pixel-btn good" id="closeModal">닫기</button></div></div>
+<script>
+'use strict';
+
+// =========================
+// 1. 수업 데이터
+// =========================
+const EXPERIMENTS = [
+  {id:1, title:'하루 동안 지구와 태양의 위치 탐구', mode:'sim', tip:'시각 슬라이더로 태양의 위치, 그림자 길이, 낮과 밤을 비교하세요.', qs:['U03','U04','F2_1','F2_3','F3_4']},
+  {id:2, title:'하루 동안 지구와 태양 암기 학습', mode:'cards', tip:'자전, 동-남-서, 낮과 밤 핵심 카드를 뒤집어 복습하세요.', qs:['F1_1','F1_2','F1_4','C01']},
+  {id:3, title:'지구의 공전 탐구', mode:'sim', tip:'지구가 태양 주위를 도는 방향과 1년 주기를 확인하세요.', qs:['U07','C03','F4_1','F4_3']},
+  {id:4, title:'지구의 공전 암기 학습', mode:'cards', tip:'자전과 공전을 구분하고, 공전 방향을 암기하세요.', qs:['U02','U07','E2_2']},
+  {id:5, title:'계절별 별자리 탐구', mode:'sim', tip:'계절을 바꾸며 밤에 보이는 별자리와 태양 방향 별자리를 비교하세요.', qs:['U08','F4_4','C06','E2_1']},
+  {id:6, title:'계절별 별자리 암기 학습', mode:'cards', tip:'봄·여름·가을·겨울 대표 별자리를 플래시카드로 확인하세요.', qs:['F4_2','C06','F4_4']},
+  {id:7, title:'여러 날 동안 달의 모양 탐구', mode:'sim', tip:'음력 날짜를 바꾸며 초승달→상현달→보름달→하현달→그믐달 순서를 확인하세요.', qs:['F5_2','F5_3','F5_4','U09','U10']},
+  {id:8, title:'여러 날 동안 달의 모양 암기 학습', mode:'cards', tip:'달의 모양 이름과 음력 날짜를 카드로 익히세요.', qs:['F5_1','F5_3','C05']},
+  {id:9, title:'여러 날 동안 달의 위치 탐구', mode:'sim', tip:'같은 시각 달의 위치가 서쪽에서 동쪽으로 이동함을 확인하세요.', qs:['F6_1','F6_2','F6_3','U11','U12']},
+  {id:10, title:'여러 날 동안 달의 위치 암기 학습', mode:'cards', tip:'초승달·상현달·보름달의 저녁 위치를 암기하세요.', qs:['F6_4','C07','U12']},
+  {id:11, title:'계절의 변화가 나타나는 이유 탐구', mode:'sim', tip:'자전축 기울기와 공전으로 태양의 남중 고도와 받는 에너지가 달라집니다.', qs:['S03','S05','S10','S13','S15','SE3']},
+  {id:12, title:'종합 문제 풀이', mode:'quiz', tip:'첨부 평가 문항을 유형별로 풀고 즉시 해설을 확인하세요.', qs:'all'}
+];
+
+const CARDS = [
+  {cat:'daily', front:'자전', back:'지구가 자전축을 중심으로 하루에 한 바퀴씩 서쪽에서 동쪽으로 회전하는 운동'},
+  {cat:'daily', front:'하루 동안 태양의 겉보기 운동', back:'태양은 동쪽에서 떠서 남쪽 하늘을 지나 서쪽으로 지는 것처럼 보인다.'},
+  {cat:'daily', front:'낮과 밤이 생기는 까닭', back:'지구가 자전하면서 태양 빛을 받는 곳은 낮, 받지 못하는 곳은 밤이 된다.'},
+  {cat:'daily', front:'남쪽을 보고 섰을 때 방향', back:'왼쪽은 동쪽, 오른쪽은 서쪽이다.'},
+  {cat:'orbit', front:'공전', back:'지구가 태양을 중심으로 일 년에 한 바퀴씩 서쪽에서 동쪽으로 도는 운동'},
+  {cat:'orbit', front:'자전과 공전', back:'지구는 자전하면서 동시에 태양 주위를 공전한다.'},
+  {cat:'stars', front:'계절별 대표 별자리', back:'저녁 9시 무렵 남쪽 하늘에서 잘 보이는 별자리'},
+  {cat:'stars', front:'봄·여름·가을·겨울 대표 별자리', back:'봄 사자자리, 여름 전갈자리, 가을 페가수스자리, 겨울 오리온자리'},
+  {cat:'moonshape', front:'달의 모양 변화 순서', back:'초승달 → 상현달 → 보름달 → 하현달 → 그믐달'},
+  {cat:'moonshape', front:'달의 모양 변화 주기', back:'비슷한 모양의 달은 약 30일 뒤 다시 볼 수 있다.'},
+  {cat:'moonshape', front:'상현달과 하현달', back:'오른쪽이 밝으면 상현달, 왼쪽이 밝으면 하현달'},
+  {cat:'moonpos', front:'여러 날 동안 같은 시각 달의 위치', back:'달은 매일 조금씩 서쪽에서 동쪽으로 이동한다.'},
+  {cat:'moonpos', front:'해가 진 뒤 초승달·상현달·보름달 위치', back:'초승달 서쪽, 상현달 남쪽, 보름달 동쪽 하늘'},
+  {cat:'season', front:'태양 고도', back:'태양 빛이 지표면과 이루는 각. 높을수록 그림자는 짧다.'},
+  {cat:'season', front:'기온 최고 시각이 늦는 까닭', back:'지표면이 데워진 뒤 공기가 데워지는 데 시간이 걸리기 때문이다.'},
+  {cat:'season', front:'계절 변화의 까닭', back:'지구 자전축이 기울어진 채 태양 주위를 공전하여 태양의 남중 고도와 받는 에너지양이 달라지기 때문이다.'}
+];
+
+const QUESTIONS = [
+  // 지구와 달의 운동: 형성평가 1
+  {id:'F1_1', exp:2, type:'short', source:'과학6-1-1-1 형성평가', prompt:'지구가 북극과 남극을 이은 가상의 직선인 자전축을 중심으로 하루에 한 바퀴씩 회전하는 것을 무엇이라고 하나요?', answer:'자전', accepts:['자전'], explain:'지구의 자전은 하루에 한 바퀴씩 자전축을 중심으로 회전하는 운동입니다.'},
+  {id:'F1_2', exp:2, type:'mc', source:'과학6-1-1-1 형성평가', prompt:'지구의 자전 방향으로 옳은 것은?', options:['동쪽 → 서쪽','서쪽 → 동쪽','남쪽 → 북쪽','북쪽 → 남쪽','앞쪽 → 뒤쪽'], answer:1, explain:'지구는 서쪽에서 동쪽으로 자전합니다.'},
+  {id:'F1_3', exp:2, type:'match', source:'과학6-1-1-1 형성평가', prompt:'낮과 밤 실험에서 실험 도구가 나타내는 대상을 맞추세요.', pairs:[['전등','태양'],['지구본','지구'],['카메라','관측자']], explain:'전등은 태양, 지구본은 지구, 카메라는 관측자를 나타냅니다.'},
+  {id:'F1_4', exp:2, type:'short', source:'과학6-1-1-1 형성평가', prompt:'전등이 동쪽에서 서쪽으로 움직이는 것처럼 보이려면 지구본을 어느 방향으로 회전시켜야 하나요? “○쪽 → ○쪽”으로 쓰세요.', answer:'서쪽→동쪽', accepts:['서쪽→동쪽','서쪽에서동쪽','서 동','서쪽 동쪽'], explain:'전등이 보이는 방향은 지구본이 회전하는 방향과 반대입니다.'},
+  // 형성평가 2
+  {id:'F2_1', exp:1, type:'short', source:'과학6-1-1-2 형성평가', prompt:'하루 동안 태양은 어느 쪽 하늘에서 떠올라 어느 쪽 하늘로 지는 것처럼 보이나요?', answer:'동쪽,서쪽', accepts:['동쪽서쪽','동쪽,서쪽','동 서','동쪽에서서쪽'], explain:'태양은 동쪽에서 떠서 남쪽을 지나 서쪽으로 지는 것처럼 보입니다.'},
+  {id:'F2_2', exp:1, type:'order', source:'과학6-1-1-2 형성평가', prompt:'하루 동안 달의 위치를 관측하는 순서를 맞추세요.', items:['방위 확인','남쪽 하늘 보기','1시간 간격 관측','관찰 일지 기록'], answer:['방위 확인','남쪽 하늘 보기','1시간 간격 관측','관찰 일지 기록'], explain:'방위를 확인한 뒤 남쪽 하늘을 보고, 일정한 시간 간격으로 관측하여 기록합니다.'},
+  {id:'F2_3', exp:1, type:'mc', source:'과학6-1-1-2 형성평가', prompt:'하루 동안 달의 위치 변화로 옳은 것은?', options:['동쪽 하늘에서만 보인다.','남쪽 하늘에서만 보인다.','서쪽 하늘에서만 보인다.','동쪽 하늘에서 남쪽 하늘을 지나 서쪽 하늘로 움직이는 것처럼 보인다.','서쪽 하늘에서 남쪽 하늘을 지나 동쪽 하늘로 움직이는 것처럼 보인다.'], answer:3, explain:'달도 태양처럼 동쪽에서 떠서 남쪽을 지나 서쪽으로 움직이는 것처럼 보입니다.'},
+  {id:'F2_4', exp:1, type:'mc', source:'과학6-1-1-2 형성평가', prompt:'하루 동안 태양과 달의 위치가 달라지는 까닭으로 옳은 것은?', options:['지구가 동쪽에서 서쪽으로 자전하기 때문이다.','지구가 서쪽에서 동쪽으로 자전하기 때문이다.','태양과 달이 동쪽에서 서쪽으로 자전하기 때문이다.','태양과 달이 서쪽에서 동쪽으로 자전하기 때문이다.','지구, 태양과 달이 모두 서쪽에서 동쪽으로 자전하기 때문이다.'], answer:1, explain:'하루 동안 천체가 움직이는 것처럼 보이는 주된 까닭은 지구의 자전입니다.'},
+  // 형성평가 3
+  {id:'F3_1', exp:1, type:'short', source:'과학6-1-1-3 형성평가', prompt:'낮과 밤 실험에서 전등을 켜고 지구본을 어느 방향으로 돌리나요?', answer:'서쪽→동쪽', accepts:['서쪽→동쪽','서쪽에서동쪽','서 동','서쪽 동쪽'], explain:'지구의 자전 방향과 같이 서쪽에서 동쪽으로 돌립니다.'},
+  {id:'F3_2', exp:1, type:'short', source:'과학6-1-1-3 형성평가', prompt:'우리나라가 전등 빛을 받는 쪽에 있으면 낮과 밤 중 무엇인가요?', answer:'낮', accepts:['낮'], explain:'태양 빛을 받는 쪽은 낮입니다.'},
+  {id:'F3_3', exp:1, type:'short', source:'과학6-1-1-3 형성평가', prompt:'태양 빛을 받지 못하는 지역은 낮과 밤 중 무엇인가요?', answer:'밤', accepts:['밤'], explain:'태양 빛을 받지 못하는 쪽은 밤입니다.'},
+  {id:'F3_4', exp:1, type:'mc', source:'과학6-1-1-3 형성평가', prompt:'지구의 낮과 밤에 대한 설명으로 옳지 않은 것은?', options:['지구의 자전으로 낮과 밤이 생긴다.','낮은 태양이 뜰 때부터 질 때까지의 동안이다.','밤은 태양이 진 뒤부터 다음 날 다시 뜨기 전까지의 동안이다.','태양 빛을 받는 곳과 받지 못하는 곳이 생기면서 낮과 밤이 번갈아 나타난다.','지구가 하루에 한 바퀴씩 자전하므로 우리나라는 하루에 두 번씩 낮과 밤을 경험한다.'], answer:4, explain:'우리나라는 보통 하루에 한 번씩 낮과 밤을 경험합니다.'},
+  // 형성평가 4
+  {id:'F4_1', exp:3, type:'multi', source:'과학6-1-1-4 형성평가', prompt:'지구의 운동에 대한 설명으로 옳은 것을 모두 고르세요.', options:['지구는 자전축을 중심으로 하루에 한 바퀴씩 회전한다.','지구는 태양을 중심으로 일 년에 한 바퀴씩 회전한다.','지구가 자전을 할 때에는 공전을 멈춘다.'], answer:[0,1], explain:'지구는 자전과 공전을 동시에 합니다.'},
+  {id:'F4_2', exp:6, type:'short', source:'과학6-1-1-4 형성평가', prompt:'계절별 대표 별자리는 저녁 9시 무렵 어느 쪽 하늘을 바라보고 설 때 볼 수 있나요?', answer:'남쪽', accepts:['남쪽','남'], explain:'계절별 대표 별자리는 저녁 9시 무렵 남쪽 하늘에서 잘 보이는 별자리입니다.'},
+  {id:'F4_3', exp:3, type:'short', source:'과학6-1-1-4 형성평가', prompt:'지구가 태양을 중심으로 회전하는 운동을 무엇이라고 하나요?', answer:'공전', accepts:['공전'], explain:'공전은 지구가 태양을 중심으로 일 년에 한 바퀴씩 도는 운동입니다.'},
+  {id:'F4_4', exp:5, type:'mc', source:'과학6-1-1-4 형성평가', prompt:'계절에 따라 보이는 별자리가 달라지는 까닭으로 옳은 것은?', options:['별자리가 계절마다 지구와 멀어지기 때문이다.','태양 빛이 계절마다 특정 별자리만 비추지 않기 때문이다.','별자리가 계절마다 밝기를 바꾸기 때문이다.','날씨가 선선하면 특정 별자리가 보이지 않기 때문이다.','지구가 공전하면서 밤에 볼 수 있는 하늘의 방향이 달라지기 때문이다.'], answer:4, explain:'지구가 태양 주위를 공전하므로 계절에 따라 밤에 향하는 우주 방향이 달라집니다.'},
+  // 형성평가 5
+  {id:'F5_1', exp:8, type:'match', source:'과학6-1-1-5 형성평가', prompt:'달의 모양 이름을 맞추세요.', pairs:[['오른쪽 절반이 밝은 달','상현달'],['왼쪽 절반이 밝은 달','하현달']], explain:'오른쪽 절반이 밝으면 상현달, 왼쪽 절반이 밝으면 하현달입니다.'},
+  {id:'F5_2', exp:7, type:'mc', source:'과학6-1-1-5 형성평가', prompt:'음력 3~4일 무렵의 초승달을 보았다면 4~5일 뒤 관찰할 수 있는 달은?', options:['초승달','상현달','보름달','하현달','그믐달'], answer:1, explain:'초승달 다음에는 상현달을 볼 수 있습니다.'},
+  {id:'F5_3', exp:7, type:'short', source:'과학6-1-1-5 형성평가', prompt:'오늘 밤 보름달을 보았다면 다시 보름달을 볼 수 있는 때는 약 며칠 뒤인가요?', answer:'30', accepts:['30','삼십','약30'], explain:'달의 모양은 약 30일 주기로 반복됩니다.'},
+  {id:'F5_4', exp:7, type:'order', source:'과학6-1-1-5 형성평가', prompt:'음력 3~4일 무렵부터 관찰한 달의 모양 변화 순서를 맞추세요.', items:['초승달','상현달','보름달','하현달','그믐달'], answer:['초승달','상현달','보름달','하현달','그믐달'], explain:'달의 모양은 초승달-상현달-보름달-하현달-그믐달 순서로 변합니다.'},
+  // 형성평가 6
+  {id:'F6_1', exp:9, type:'mc', source:'과학6-1-1-6 형성평가', prompt:'여러 날 동안 보이는 달의 위치 관측 방법으로 틀린 말은?', options:['같은 시각에 관측해야 한다.','같은 장소에서 관측해야 한다.','북쪽 하늘을 보면서 관측해야 한다.','방위를 확인하고 기록한다.'], answer:2, explain:'여러 날 동안 달의 위치를 비교할 때에는 같은 시각, 같은 장소에서 남쪽 하늘을 봅니다.'},
+  {id:'F6_2', exp:9, type:'short', source:'과학6-1-1-6 형성평가', prompt:'태양이 진 뒤 음력 15일 무렵의 보름달은 어느 쪽 하늘에서 볼 수 있나요?', answer:'동쪽', accepts:['동쪽','동'], explain:'해가 진 뒤 보름달은 동쪽 하늘에서 볼 수 있습니다.'},
+  {id:'F6_3', exp:9, type:'multi', source:'과학6-1-1-6 형성평가', prompt:'여러 날 동안 같은 시각에 관측한 달의 모양과 위치 변화에 대한 설명으로 옳은 것을 모두 고르세요.', options:['달은 항상 같은 모양이다.','달은 매일 조금씩 동쪽에서 서쪽으로 이동한다.','달은 매일 조금씩 서쪽에서 동쪽으로 이동한다.','달의 위치가 조금씩 달라지면서 모양도 조금씩 바뀐다.'], answer:[2,3], explain:'같은 시각의 달 위치는 서쪽에서 동쪽으로 조금씩 이동하고, 모양도 변합니다.'},
+  {id:'F6_4', exp:10, type:'short', source:'과학6-1-1-6 형성평가', prompt:'초승달이 뜨는 날 태양이 진 뒤 달을 보려면 어느 쪽 하늘을 살펴보아야 하나요?', answer:'서쪽', accepts:['서쪽','서'], explain:'해가 진 뒤 초승달은 서쪽 하늘에서 보입니다.'},
+  // 단원 평가 12문항
+  {id:'U01', exp:1, type:'short', source:'과학6-1-1 단원평가', prompt:'남쪽을 바라보고 섰을 때 오른쪽은 어느 쪽, 왼쪽은 어느 쪽인가요?', answer:'오른쪽 서쪽, 왼쪽 동쪽', accepts:['오른쪽서쪽왼쪽동쪽','서쪽동쪽','오른쪽은서쪽'], explain:'남쪽을 바라보면 오른쪽이 서쪽, 왼쪽이 동쪽입니다.'},
+  {id:'U02', exp:4, type:'mc', source:'과학6-1-1 단원평가', prompt:'지구본을 서쪽에서 동쪽으로 돌리면 전등은 어느 방향으로 움직이는 것처럼 보이나요?', options:['서쪽 → 동쪽','동쪽 → 서쪽','남쪽 → 북쪽','북쪽 → 남쪽'], answer:1, explain:'관측자에게는 태양이 지구 자전 방향과 반대로 동쪽에서 서쪽으로 움직이는 것처럼 보입니다.'},
+  {id:'U03', exp:1, type:'mc', source:'과학6-1-1 단원평가', prompt:'하루 동안 태양과 달의 위치가 달라지는 까닭으로 옳은 것은?', options:['지구가 자전하기 때문이다.','지구가 공전하기 때문이다.','태양과 달이 자전하기 때문이다.','태양과 달이 공전하기 때문이다.','태양, 지구, 달이 공전하기 때문이다.'], answer:0, explain:'하루 동안의 겉보기 운동은 지구의 자전 때문입니다.'},
+  {id:'U04', exp:1, type:'mc', source:'과학6-1-1 단원평가', prompt:'하루 동안 별은 어느 쪽에서 어느 쪽으로 움직이는 것처럼 보이나요?', options:['앞→뒤','동→서','남→북','서→동','북→남'], answer:1, explain:'지구가 서쪽에서 동쪽으로 자전하므로 별은 동쪽에서 서쪽으로 움직이는 것처럼 보입니다.'},
+  {id:'U05', exp:1, type:'match', source:'과학6-1-1 단원평가', prompt:'낮과 밤의 뜻을 맞추세요.', pairs:[['태양이 뜰 때부터 질 때까지','낮'],['태양이 진 뒤부터 다음 날 다시 뜨기 전까지','밤']], explain:'태양이 떠 있는 동안은 낮, 진 뒤부터 다시 뜨기 전까지는 밤입니다.'},
+  {id:'U06', exp:1, type:'multi', source:'과학6-1-1 단원평가', prompt:'우리나라가 태양 빛을 받는 낮일 때 실제 생활 모습으로 알맞은 것을 모두 고르세요.', options:['학교에서 공부한다.','운동장에서 축구를 한다.','가족들과 저녁 식사를 한다.','잠자리에 든다.','가로등이 켜진다.'], answer:[0,1], explain:'태양 빛을 받는 낮에는 학교 활동이나 운동장 활동이 알맞습니다.'},
+  {id:'U07', exp:3, type:'short', source:'과학6-1-1 단원평가', prompt:'지구의 공전 방향은 자전 방향과 같이 어느 쪽에서 어느 쪽인가요?', answer:'서쪽→동쪽', accepts:['서쪽→동쪽','서쪽에서동쪽','서 동','서쪽 동쪽'], explain:'지구의 공전 방향도 서쪽에서 동쪽, 즉 북쪽에서 보았을 때 시계 반대 방향입니다.'},
+  {id:'U08', exp:5, type:'short', source:'과학6-1-1 단원평가', prompt:'지구가 태양과 같은 방향에 놓인 별자리는 밤에 볼 수 없습니다. 사자자리 앞 위치에서 볼 수 없는 별자리는 무엇인가요?', answer:'페가수스자리', accepts:['페가수스자리','페가수스'], explain:'태양과 같은 방향에 있는 별자리는 태양 빛 때문에 밤하늘에서 볼 수 없습니다.'},
+  {id:'U09', exp:7, type:'mc', source:'과학6-1-1 단원평가', prompt:'음력 22~23일 무렵에 볼 수 있는 달은?', options:['초승달','그믐달','상현달','하현달','보름달'], answer:3, explain:'음력 22~23일 무렵에는 하현달을 볼 수 있습니다.'},
+  {id:'U10', exp:7, type:'mc', source:'과학6-1-1 단원평가', prompt:'음력 3~4일 무렵부터 여러 날 동안 관측한 달의 모양 순서로 옳은 것은?', options:['초승달→그믐달→상현달→하현달→보름달','초승달→보름달→상현달→하현달→그믐달','초승달→상현달→보름달→하현달→그믐달','그믐달→하현달→보름달→상현달→초승달','그믐달→상현달→보름달→하현달→초승달'], answer:2, explain:'달의 모양은 초승달-상현달-보름달-하현달-그믐달 순서로 변합니다.'},
+  {id:'U11', exp:9, type:'short', source:'과학6-1-1 단원평가', prompt:'음력 3~4일 무렵 저녁 7시에는 어느 쪽 하늘에서 초승달을 볼 수 있나요?', answer:'서쪽', accepts:['서쪽','서'], explain:'저녁 무렵 초승달은 서쪽 하늘에서 보입니다.'},
+  {id:'U12', exp:9, type:'mc', source:'과학6-1-1 단원평가', prompt:'초승달부터 보름달까지 매일 같은 시각에 관측한 달의 위치 변화로 옳은 것은?', options:['서쪽 → 동쪽','동쪽 → 서쪽','동쪽 → 남쪽','남쪽 → 서쪽','북쪽 → 남쪽'], answer:0, explain:'같은 시각의 달 위치는 날마다 서쪽에서 동쪽으로 이동합니다.'},
+  // 창의력 문제
+  {id:'C01', exp:2, type:'multi', source:'과학6-1-1 창의력문제', prompt:'지구 자전 OX 퀴즈에서 옳은 문장을 모두 고르세요.', options:['지구의 자전으로 낮과 밤이 생긴다.','태양은 실제로 동쪽에서 서쪽으로 움직인다.','지구 자전으로 하루 동안 달과 별이 움직이는 것처럼 보인다.','달은 동쪽에서 떠서 서쪽으로 지는 것처럼 보인다.'], answer:[0,2,3], explain:'태양이 실제로 동쪽에서 서쪽으로 도는 것이 아니라, 지구 자전 때문에 그렇게 보입니다.'},
+  {id:'C02', exp:1, type:'multi', source:'과학6-1-1 창의력문제', prompt:'영수의 일기에서 과학적으로 잘못된 내용을 모두 고르세요.', options:['아침에 서쪽 하늘에 뜬 태양을 보았다.','낮 12시 무렵 남쪽 하늘에 태양이 높게 떠 있었다.','저녁 7시 무렵 남쪽 하늘에 반원 모양의 보름달이 있었다.','태양이 지려 해서 집으로 왔다.'], answer:[0,2], explain:'태양은 아침에 동쪽에서 뜹니다. 반원 모양이면 보름달이 아니라 상현달 또는 하현달입니다.'},
+  {id:'C03', exp:3, type:'short', source:'과학6-1-1 창의력문제', prompt:'“계절마다 잘 보이는 별자리가 달라지고, 태양을 중심으로 일 년에 한 바퀴씩 돈다.” 이것은 무엇인가요?', answer:'지구의 공전', accepts:['지구의공전','공전'], explain:'계절별 별자리 변화는 지구의 공전과 관련 있습니다.'},
+  {id:'C04', exp:1, type:'short', source:'과학6-1-1 창의력문제', prompt:'우리나라가 전등 빛을 받고 있는 낮 상황일 때 할 수 없는 활동은 무엇인가요? 예: 별 관측', answer:'별 관측', accepts:['별관측','별보기','밤하늘관찰'], explain:'별 관측은 해가 진 뒤 밤에 할 수 있는 활동입니다.'},
+  {id:'C05', exp:8, type:'multi', source:'과학6-1-1 창의력문제', prompt:'여러 날 동안 관찰한 달의 모양 설명으로 옳은 것을 모두 고르세요.', options:['상현달은 음력 22~23일 무렵에 볼 수 있다.','보름달은 음력 15일 무렵에 볼 수 있다.','오늘 하현달을 보았다면 약 30일 뒤에 하현달을 볼 수 있다.','음력 3~4일 무렵부터 그믐달-하현달-보름달-상현달-초승달 순서로 보인다.','보름달이 지나면서부터는 달의 왼쪽이 점점 보이지 않게 된다.'], answer:[1,2], explain:'상현달은 음력 7~8일, 하현달은 22~23일 무렵입니다. 보름달 이후에는 오른쪽이 점점 보이지 않게 됩니다.'},
+  {id:'C06', exp:5, type:'match', source:'과학6-1-1 창의력문제', prompt:'각 계절의 대표 별자리를 맞추세요.', pairs:[['봄','사자자리'],['여름','전갈자리'],['가을','페가수스자리'],['겨울','오리온자리']], explain:'초등 6학년 과정의 대표 별자리는 봄 사자자리, 여름 전갈자리, 가을 페가수스자리, 겨울 오리온자리입니다.'},
+  {id:'C07', exp:10, type:'match', source:'과학6-1-1 창의력문제', prompt:'해가 진 뒤 달의 모양과 보이는 위치를 맞추세요.', pairs:[['초승달','음력 3~4일 무렵, 서쪽 하늘'],['상현달','음력 7~8일 무렵, 남쪽 하늘'],['보름달','음력 15일 무렵, 동쪽 하늘']], explain:'저녁 무렵 초승달은 서쪽, 상현달은 남쪽, 보름달은 동쪽 하늘에서 보입니다.'},
+  // 6-2 계절의 변화 형성평가 15문항
+  {id:'S01', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'태양 고도는 태양 빛과 무엇이 이루는 각인가요?', answer:'지표면', accepts:['지표면','땅','수평면'], explain:'태양 고도는 태양 빛이 지표면과 이루는 각입니다.'},
+  {id:'S02', exp:11, type:'multi', source:'6-2 계절의 변화 형성평가', prompt:'하루 중 태양이 남중했을 때에 관한 설명으로 옳은 것을 모두 고르세요.', options:['오후 12시 30분 무렵일 수 있다.','그림자 길이가 가장 길다.','태양이 정동 쪽에 위치한다.','하루 중 태양 고도가 가장 높다.'], answer:[0,3], explain:'남중할 때 태양은 남쪽 하늘에서 가장 높고, 그림자 길이는 가장 짧습니다.'},
+  {id:'S03', exp:11, type:'mc', source:'6-2 계절의 변화 형성평가', prompt:'태양 고도와 그림자 길이의 관계로 옳은 것은?', options:['서로 관계가 없다.','태양 고도가 높으면 그림자 길이가 길다.','태양 고도가 낮으면 그림자 길이가 길다.','태양 고도가 가장 높은 때보다 두 시간 뒤 그림자가 가장 길다.','태양 고도가 가장 높은 때보다 두 시간 뒤 그림자가 가장 짧다.'], answer:2, explain:'태양 고도가 낮을수록 그림자가 길고, 높을수록 그림자가 짧습니다.'},
+  {id:'S04', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'기온이 가장 높은 때가 태양 고도가 가장 높은 때보다 약 두 시간 뒤인 까닭을 쓰세요.', answer:'지표면이 데워져 공기 온도가 높아지는 데 시간이 걸리기 때문', accepts:['시간이걸','공기','지표면','데워'], explain:'지표면이 먼저 데워지고, 그 열로 공기의 온도가 높아지는 데 시간이 걸립니다.'},
+  {id:'S05', exp:11, type:'match', source:'6-2 계절의 변화 형성평가', prompt:'태양의 남중 고도가 가장 높은 계절과 가장 낮은 계절을 맞추세요.', pairs:[['가장 높은 계절','여름'],['가장 낮은 계절','겨울']], explain:'우리나라에서는 여름에 태양의 남중 고도가 높고 겨울에 낮습니다.'},
+  {id:'S06', exp:11, type:'mc', source:'6-2 계절의 변화 형성평가', prompt:'태양의 남중 고도가 높아질 때 낮과 밤의 길이는 어떻게 되나요?', options:['낮과 밤이 모두 길어진다.','낮과 밤이 모두 짧아진다.','낮의 길이는 길어지고 밤의 길이는 짧아진다.','낮의 길이는 짧아지고 밤의 길이는 길어진다.'], answer:2, explain:'남중 고도가 높아지는 계절에는 낮이 길어지고 밤이 짧아집니다.'},
+  {id:'S07', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'계절에 따른 태양 위치 변화에서 기온이 가장 낮은 계절은?', answer:'겨울', accepts:['겨울'], explain:'태양의 남중 고도가 낮은 겨울에는 지표면이 받는 태양 에너지가 적어 기온이 낮습니다.'},
+  {id:'S08', exp:11, type:'mc', source:'6-2 계절의 변화 형성평가', prompt:'태양의 남중 고도와 월평균 기온의 관계로 옳은 것은?', options:['남중 고도가 높으면 월평균 기온이 대체로 높아진다.','남중 고도가 높으면 월평균 기온이 대체로 낮아진다.','남중 고도와 관계없이 월평균 기온은 일정하다.','남중 고도와 관계없이 월평균 기온은 매달 4℃씩 높아진다.'], answer:0, explain:'태양의 남중 고도가 높을수록 지표면이 더 많이 데워져 월평균 기온이 대체로 높습니다.'},
+  {id:'S09', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'여름철과 겨울철 중 태양의 남중 고도가 더 높은 계절은?', answer:'여름', accepts:['여름','여름철'], explain:'여름철 태양의 남중 고도가 겨울철보다 높습니다.'},
+  {id:'S10', exp:11, type:'mc', source:'6-2 계절의 변화 형성평가', prompt:'일정한 면적에 도달하는 태양 에너지양이 더 많은 계절은?', options:['여름철','겨울철','여름철과 겨울철이 같다.'], answer:0, explain:'여름에는 태양의 남중 고도가 높아 일정한 면적이 받는 태양 에너지양이 많습니다.'},
+  {id:'S11', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'계절에 따라 기온이 달라지는 까닭은 계절에 따라 태양의 무엇이 달라지기 때문인가요?', answer:'남중 고도', accepts:['남중고도','태양의남중고도','고도'], explain:'계절에 따라 태양의 남중 고도가 달라져 지표면이 받는 에너지양이 달라집니다.'},
+  {id:'S12', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'지구본의 자전축이 수직일 때와 기울어져 있을 때 중 태양의 남중 고도가 위치에 따라 변하는 경우는?', answer:'자전축이 기울어져 있을 때', accepts:['기울','자전축이기울'], explain:'자전축이 기울어진 채 공전할 때 위치에 따라 태양의 남중 고도가 변합니다.'},
+  {id:'S13', exp:11, type:'multi', source:'6-2 계절의 변화 형성평가', prompt:'계절이 변하는 까닭으로 옳은 것을 모두 고르세요.', options:['지구와 달이 둥글기 때문이다.','지구가 태양 주위를 공전하기 때문이다.','지구가 하루에 한 바퀴씩 자전하기 때문이다.','지구의 자전축이 공전 궤도면에 대하여 기울어져 있기 때문이다.'], answer:[1,3], explain:'계절 변화는 지구의 공전과 자전축의 기울기가 함께 작용해서 생깁니다.'},
+  {id:'S14', exp:11, type:'multi', source:'6-2 계절의 변화 형성평가', prompt:'우리나라가 여름 위치에 있을 때 옳은 설명을 모두 고르세요.', options:['여름이다.','기온이 높다.','태양의 남중 고도가 높다.'], answer:[0,1,2], explain:'우리나라가 여름 위치이면 태양의 남중 고도가 높고 기온도 높습니다.'},
+  {id:'S15', exp:11, type:'short', source:'6-2 계절의 변화 형성평가', prompt:'계절의 변화가 생기는 까닭을 핵심어 “자전축, 공전, 남중 고도, 태양 에너지” 중 2개 이상 넣어 쓰세요.', answer:'지구의 자전축이 기울어진 채 태양 주위를 공전하여 태양의 남중 고도와 지표면이 받는 태양 에너지양이 달라지기 때문', accepts:['자전축','공전','남중고도','태양에너지'], keywordMin:2, explain:'자전축이 기울어진 지구가 공전하면서 계절에 따라 남중 고도와 받는 태양 에너지양이 달라집니다.'},
+  // 6-2 서술논술평가
+  {id:'SE1', exp:11, type:'short', source:'6-2 계절의 변화 서술논술평가', prompt:'하루 동안 태양 고도, 그림자 길이, 기온은 각각 어떻게 변하나요?', answer:'태양 고도는 높아졌다 낮아지고 그림자 길이는 짧아졌다 길어지며 기온은 오후에 가장 높아진다', accepts:['높아졌다낮아','짧아졌다길어','오후','기온'], keywordMin:3, explain:'태양 고도는 낮 무렵 가장 높고 그림자는 가장 짧으며, 기온은 태양 고도 최고 시각보다 조금 늦게 가장 높아집니다.'},
+  {id:'SE2', exp:11, type:'short', source:'6-2 계절의 변화 서술논술평가', prompt:'여름에 기온이 높은 까닭을 태양의 남중 고도와 태양 에너지로 설명하세요.', answer:'여름에는 태양의 남중 고도가 높아 일정한 면적의 지표면이 받는 태양 에너지양이 많기 때문', accepts:['남중고도','태양에너지','많','높'], keywordMin:2, explain:'여름철에는 남중 고도가 높아 태양 빛이 좁은 면적에 집중되므로 지표면이 더 많이 데워집니다.'},
+  {id:'SE3', exp:11, type:'short', source:'6-2 계절의 변화 서술논술평가', prompt:'자전축이 수직일 때와 기울어져 있을 때 태양의 남중 고도 측정 결과가 어떻게 다른가요?', answer:'자전축이 수직이면 남중 고도가 일정하고, 기울어져 있으면 지구본의 위치에 따라 달라진다', accepts:['수직','일정','기울','위치','달라'], keywordMin:3, explain:'자전축이 수직이면 공전 위치가 달라도 남중 고도 변화가 거의 없고, 기울어져 있으면 위치에 따라 달라집니다.'},
+  // 6-1 서술형 평가
+  {id:'E1', exp:9, type:'short', source:'과학6-1-1 서술형평가', prompt:'하루 동안 달의 위치 변화와 그 까닭을 설명하세요.', answer:'달은 동쪽에서 서쪽으로 움직이는 것처럼 보이며 지구가 서쪽에서 동쪽으로 자전하기 때문이다', accepts:['동쪽에서서쪽','지구','자전','서쪽에서동쪽'], keywordMin:3, explain:'하루 동안 달의 겉보기 위치 변화는 지구의 자전 때문에 나타납니다.'},
+  {id:'E2_1', exp:5, type:'match', source:'과학6-1-1 서술형평가', prompt:'여름과 겨울에 볼 수 없는 대표 별자리를 맞추세요.', pairs:[['여름에 볼 수 없는 별자리','오리온자리'],['겨울에 볼 수 없는 별자리','전갈자리']], explain:'여름 밤에는 오리온자리가 태양 방향에 가까워 보기 어렵고, 겨울 밤에는 전갈자리가 보기 어렵습니다.'},
+  {id:'E2_2', exp:4, type:'short', source:'과학6-1-1 서술형평가', prompt:'자전과 공전의 특징을 각각 설명하세요.', answer:'자전은 자전축을 중심으로 하루에 한 바퀴 서쪽에서 동쪽으로 회전하는 것이고, 공전은 태양을 중심으로 일 년에 한 바퀴 서쪽에서 동쪽으로 회전하는 것이다', accepts:['자전축','하루','태양','일년','서쪽에서동쪽'], keywordMin:3, explain:'자전은 하루 주기, 공전은 일 년 주기의 지구 운동입니다.'}
+];
+
+const CAT_FOR_EXP = {1:'daily',2:'daily',3:'orbit',4:'orbit',5:'stars',6:'stars',7:'moonshape',8:'moonshape',9:'moonpos',10:'moonpos',11:'season',12:'daily'};
+
+// =========================
+// 2. 기본 상태와 유틸
+// =========================
+const $ = (q, root=document) => root.querySelector(q);
+const $$ = (q, root=document) => Array.from(root.querySelectorAll(q));
+const canvas = $('#spaceCanvas');
+const ctx = canvas.getContext('2d');
+const stage = $('#stage');
+const panelBody = $('#panelBody');
+let DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+let particles = [];
+let muted = false;
+let audioCtx = null;
+let activeTab = 'mission';
+let dragState = null;
+
+const app = {
+  expIndex:0,
+  score: Number(localStorage.getItem('earthMoonScore')||0),
+  lives: 3,
+  startTime: Date.now(),
+  timeOfDay: 12,
+  orbitDay: 90,
+  moonDay: 3,
+  tilt: 23.5,
+  cardIndex:0,
+  flipped:false,
+  quizOrder:0,
+  currentQuestionId:null,
+  activeSet:[],
+  answered: safeParse(localStorage.getItem('earthMoonAnswered'), {}),
+  knownCards: safeParse(localStorage.getItem('earthMoonCards'), {}),
+  favCards: safeParse(localStorage.getItem('earthMoonFavs'), {}),
+  report: safeParse(localStorage.getItem('earthMoonReport'), {})
+};
+
+function safeParse(raw, fallback){try{return raw?JSON.parse(raw):fallback}catch(e){return fallback}}
+function clamp(v,min,max){return Math.max(min,Math.min(max,v))}
+function norm(v){return String(v ?? '').toLowerCase().replace(/[\s,，.。·ㆍ\-–—_()（）\[\]{}:：]/g,'').replace(/→/g,'').trim()}
+function pad(n){return String(n).padStart(2,'0')}
+function formatTime(ms){let s=Math.floor(ms/1000); return `${pad(Math.floor(s/60))}:${pad(s%60)}`}
+function currentExp(){return EXPERIMENTS[app.expIndex]}
+function questionById(id){return QUESTIONS.find(q=>q.id===id)}
+function questionsForExp(exp){ if(exp.qs === 'all') return QUESTIONS; return exp.qs.map(questionById).filter(Boolean); }
+function autoFitText(c, text, x, y, maxWidth, startSize=18, minSize=9, align='center'){
+  let size=startSize; c.textAlign=align; c.textBaseline='middle';
+  do{ c.font=`900 ${size}px 'Courier New', monospace`; if(c.measureText(text).width<=maxWidth) break; size--; }while(size>minSize);
+  c.fillText(text,x,y);
+}
+function drawPixelRect(c,x,y,w,h,color,stroke='#000'){
+  c.fillStyle=color; c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));
+  if(stroke){c.strokeStyle=stroke;c.lineWidth=3;c.strokeRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
+}
+
+// =========================
+// 3. 사운드와 피드백
+// =========================
+function sound(freq=440, dur=.08, type='square', gain=.045){
+  if(muted) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o=audioCtx.createOscillator(), g=audioCtx.createGain();
+    o.type=type; o.frequency.value=freq; g.gain.value=gain;
+    o.connect(g); g.connect(audioCtx.destination); o.start();
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime+dur);
+    o.stop(audioCtx.currentTime+dur+.02);
+  }catch(e){}
+}
+function successSound(){sound(660,.06); setTimeout(()=>sound(880,.07),70); setTimeout(()=>sound(1174,.09),150)}
+function badSound(){sound(160,.12,'sawtooth',.035)}
+function clickSound(){sound(420,.035)}
+function toast(msg, type='info'){
+  const wrap=$('#toastWrap'); const el=document.createElement('div'); el.className=`toast ${type}`; el.textContent=msg; wrap.appendChild(el);
+  setTimeout(()=>{el.style.opacity='0'; el.style.transform='translateY(10px)';},2600);
+  setTimeout(()=>el.remove(),3300);
+}
+function confetti(n=50){
+  const w=canvas.clientWidth, h=canvas.clientHeight;
+  for(let i=0;i<n;i++) particles.push({x:w*(.2+Math.random()*.6),y:h*.18,vx:(Math.random()-.5)*7,vy:-Math.random()*5-2,g:.18+Math.random()*.18,life:70+Math.random()*50,size:4+Math.random()*7,color:['#ffd84d','#ff4fa3','#5ef0ff','#6dff72','#ff6b6b'][i%5]});
+}
+
+// =========================
+// 4. 레이아웃 렌더링
+// =========================
+function resize(){
+  DPR = Math.max(1, Math.min(2, window.devicePixelRatio || 1));
+  const r=stage.getBoundingClientRect(); canvas.width=Math.max(1,Math.floor(r.width*DPR)); canvas.height=Math.max(1,Math.floor(r.height*DPR));
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+window.addEventListener('resize', resize, {passive:true});
+
+function render(){
+  updateHud();
+  if(activeTab==='mission') renderMissionPanel();
+  if(activeTab==='cards') renderCardsPanel();
+  if(activeTab==='quiz') renderQuizPanel();
+  if(activeTab==='report') renderReportPanel();
+}
+function updateHud(){
+  const exp=currentExp();
+  $('#hudMission').textContent=`실험${exp.id}`;
+  $('#hudScore').textContent=app.score;
+  $('#hudLife').textContent='♥'.repeat(app.lives)+'♡'.repeat(3-app.lives);
+  $('#hudTime').textContent=formatTime(Date.now()-app.startTime);
+  $('#hudTip').textContent=exp.tip;
+  const total=QUESTIONS.length; const done=Object.keys(app.answered).length; $('#progressBar').style.width=`${Math.round(done/total*100)}%`;
+}
+function renderTabs(){
+  $$('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===activeTab));
+}
+function setTab(tab){ activeTab=tab; renderTabs(); clickSound(); render(); }
+$$('.tab').forEach(t=>t.addEventListener('click',()=>setTab(t.dataset.tab)));
+
+function renderMissionPanel(){
+  const exp=currentExp();
+  panelBody.innerHTML = `
+    <section class="section">
+      <h2>미션 선택</h2>
+      <div class="mission-grid">${EXPERIMENTS.map((e,i)=>`<button class="pixel-btn mission-btn ${i===app.expIndex?'active':''} ${isExpDone(e)?'done':''}" data-exp="${i}">실험${e.id}. ${e.title}</button>`).join('')}</div>
+    </section>
+    <section class="section">
+      <h2>실험${exp.id}. ${exp.title}</h2>
+      <p class="info-line">${missionGuide(exp)}</p>
+      ${controlHtml(exp)}
+      <div class="row" style="margin-top:10px">
+        <button class="pixel-btn good" id="completeMission">관찰 완료</button>
+        <button class="pixel-btn alt" id="goQuiz">관련 문제</button>
+        <button class="pixel-btn pink" id="goReport">보고서</button>
+      </div>
+    </section>
+    ${dragMissionHtml(exp)}
+  `;
+  $$('.mission-btn').forEach(b=>b.addEventListener('click',()=>{app.expIndex=Number(b.dataset.exp); app.cardIndex=0; app.flipped=false; clickSound(); render();}));
+  $('#completeMission').addEventListener('click',()=>{markExpDone(exp); app.score+=20; saveScore(); successSound(); confetti(30); toast(`실험${exp.id} 관찰 완료! +20점`,'good'); render();});
+  $('#goQuiz').addEventListener('click',()=>{activeTab='quiz'; app.activeSet=questionsForExp(exp); app.quizOrder=0; renderTabs(); render();});
+  $('#goReport').addEventListener('click',()=>{activeTab='report'; renderTabs(); render();});
+  attachControls(exp);
+  setupDragMission();
+}
+function isExpDone(e){return !!app.answered[`EXP_${e.id}`]}
+function markExpDone(e){app.answered[`EXP_${e.id}`]=true; localStorage.setItem('earthMoonAnswered',JSON.stringify(app.answered));}
+function saveScore(){localStorage.setItem('earthMoonScore',String(app.score));}
+function missionGuide(exp){
+  const guides={
+    1:'지구가 <span class="key">서쪽에서 동쪽</span>으로 자전하기 때문에 태양은 하루 동안 동쪽→남쪽→서쪽으로 움직이는 것처럼 보입니다.',
+    2:'핵심어는 자전, 동쪽에서 뜨는 태양, 낮과 밤입니다. 카드 학습 탭에서 암기 점검을 할 수 있습니다.',
+    3:'지구는 태양을 중심으로 <span class="key">일 년에 한 바퀴</span> 공전합니다. 공전 방향은 자전 방향과 같습니다.',
+    4:'자전은 하루, 공전은 일 년입니다. 두 운동은 동시에 일어납니다.',
+    5:'지구가 공전하면 밤에 바라보는 우주 방향이 달라져 계절별 대표 별자리가 달라집니다.',
+    6:'봄 사자자리, 여름 전갈자리, 가을 페가수스자리, 겨울 오리온자리를 반복 확인하세요.',
+    7:'음력 1일은 삭으로 달이 거의 보이지 않고, 이후 초승달→상현달→보름달→하현달→그믐달 순서로 변합니다.',
+    8:'삭은 보이지 않음, 초승달은 오른쪽 일부, 상현달은 오른쪽 절반, 보름달은 전체, 하현달은 왼쪽 절반이 밝습니다.',
+    9:'<span class="key">해가 진 직후</span> 남쪽 하늘을 바라보며 관측하면, 달의 위치가 날짜가 지날수록 서쪽 하늘에서 남쪽 하늘을 거쳐 동쪽 하늘 쪽으로 옮겨 갑니다.',
+    10:'관측자는 항상 <span class="key">남쪽 하늘</span>을 바라봅니다. 이때 초승달은 서쪽, 상현달은 남쪽, 보름달은 동쪽 하늘에서 볼 수 있습니다.',
+    11:'계절을 바꾸며 태양의 남중 고도와 그림자 길이를 함께 비교해 보세요. 남중 고도가 높을수록 그림자는 짧아집니다.',
+    12:'첨부된 형성평가·단원평가·서술형 평가 문항을 통합한 퀴즈 존입니다.'
+  };
+  return guides[exp.id]||'';
+}
+function controlHtml(exp){
+  if([1,2].includes(exp.id)) return `<label>하루 시각: <b id="timeLabel">${app.timeOfDay}:00</b></label><input id="timeSlider" type="range" min="6" max="18" step="1" value="${app.timeOfDay}">`;
+  if([3,4,5,6].includes(exp.id)) return `<label>공전 위치 / 계절: <b id="orbitLabel"></b></label><input id="orbitSlider" type="range" min="0" max="359" step="1" value="${app.orbitDay}">`;
+  if([7,8].includes(exp.id)) return `<label>음력 날짜: <b id="moonLabel">${app.moonDay}일</b></label><input id="moonSlider" type="range" min="1" max="30" step="1" value="${app.moonDay}">`;
+  if([9,10].includes(exp.id)) return `<label>관측 날짜(해가 진 직후): <b id="moonLabel">${app.moonDay}일</b></label><input id="moonSlider" type="range" min="1" max="15" step="1" value="${Math.min(app.moonDay,15)}"><p class="tiny">관측 조건: 남쪽 하늘을 바라보며, 해가 막 진 직후 같은 시각에 비교합니다.</p>`;
+  if(exp.id===11) return `<label>공전 위치 / 계절: <b id="orbitLabel"></b></label><input id="orbitSlider" type="range" min="0" max="359" step="1" value="${app.orbitDay}"><p class="tiny">자전축 기울기 23.5°는 고정되어 있습니다. 계절을 바꾸며 태양의 남중 고도를 비교해 보세요.</p>`;
+  return `<p class="tiny">문제 탭에서 전체 문항을 풀어 보세요.</p>`;
+}
+function attachControls(exp){
+  const ts=$('#timeSlider'); if(ts){ const lab=$('#timeLabel'); ts.addEventListener('input',()=>{app.timeOfDay=Number(ts.value); lab.textContent=`${app.timeOfDay}:00`;});}
+  const os=$('#orbitSlider'); if(os){ const lab=$('#orbitLabel'); const set=()=>{app.orbitDay=Number(os.value); lab.textContent=seasonName(app.orbitDay);}; os.addEventListener('input',set); set();}
+  const ms=$('#moonSlider'); if(ms){ const lab=$('#moonLabel'); ms.addEventListener('input',()=>{app.moonDay=Number(ms.value); lab.textContent=`${app.moonDay}일 · ${moonName(app.moonDay)}`;}); lab.textContent=`${app.moonDay}일 · ${moonName(app.moonDay)}`;}
+  const ti=$('#tiltSlider'); if(ti){ const lab=$('#tiltLabel'); ti.addEventListener('input',()=>{app.tilt=Number(ti.value); lab.textContent=`${app.tilt}°`;});}
+}
+function seasonName(a){
+  const deg=((a%360)+360)%360;
+  if(deg<45||deg>=315) return '겨울 위치';
+  if(deg<135) return '봄 위치';
+  if(deg<225) return '여름 위치';
+  return '가을 위치';
+}
+function seasonConstellation(a){
+  const s=seasonName(a); if(s.includes('봄')) return '사자자리'; if(s.includes('여름')) return '전갈자리'; if(s.includes('가을')) return '페가수스자리'; return '오리온자리';
+}
+function moonName(d){
+  if(d===1 || d>=29) return '삭(보이지 않음)';
+  if(d<=4) return '초승달';
+  if(d<=10) return '상현달';
+  if(d<=18) return '보름달';
+  if(d<=25) return '하현달';
+  return '그믐달';
+}
+function moonPhaseAngle(day){
+  // 교육용 간략화: 음력 1일=삭, 8일=상현, 15일=보름, 22일=하현, 29~30일=다음 삭
+  return Math.PI*2*clamp((day-1)/28,0,1);
+}
+function moonPhaseNote(day){
+  if(day===1 || day>=29) return '달이 태양 방향에 가까워 밝은 면이 지구에서 거의 보이지 않습니다.';
+  if(day<=4) return '해가 진 뒤 서쪽 하늘에서 오른쪽이 가느다랗게 밝은 초승달을 볼 수 있습니다.';
+  if(day<=10) return '오른쪽 절반이 밝은 상현달입니다.';
+  if(day<=18) return '태양의 반대쪽에 있어 둥근 보름달로 보입니다.';
+  if(day<=25) return '왼쪽 절반이 밝은 하현달입니다.';
+  return '새벽 동쪽 하늘에서 왼쪽이 가느다랗게 밝은 그믐달을 볼 수 있습니다.';
+}
+function dragMissionHtml(exp){
+  if(![2,4,6,8,10,11].includes(exp.id)) return '';
+  const sets={
+    2:[['자전','하루에 한 바퀴'],['태양 겉보기 운동','동쪽→남쪽→서쪽'],['낮','태양 빛을 받는 때']],
+    4:[['자전','하루 주기'],['공전','일 년 주기'],['방향','서쪽→동쪽']],
+    6:[['봄','사자자리'],['여름','전갈자리'],['가을','페가수스자리'],['겨울','오리온자리']],
+    8:[['삭','음력 1일·보이지 않음'],['초승달','음력 3~4일·오른쪽 일부'],['상현달','음력 7~8일·오른쪽 절반'],['보름달','음력 15일·태양 반대쪽'],['하현달','음력 22~23일·왼쪽 절반']],
+    10:[['초승달','서쪽 하늘'],['상현달','남쪽 하늘'],['보름달','동쪽 하늘']],
+    11:[['여름','남중 고도 높음'],['겨울','남중 고도 낮음'],['계절 변화','자전축 기울기+공전']]
+  };
+  const pairs=sets[exp.id]||[];
+  const terms=shuffle(pairs.map(p=>p[0]));
+  const defs=shuffle(pairs.map(p=>p[1]));
+  return `<section class="section"><h3>드래그 미션</h3><p class="tiny">노란 카드를 알맞은 빈칸으로 끌어 놓으세요. 터치 기기에서는 카드를 누른 뒤 빈칸을 눌러도 됩니다.</p><div class="chip-box">${terms.map(t=>`<div class="chip" draggable="true" data-term="${t}">${t}</div>`).join('')}</div><div class="slot-box" style="margin-top:8px">${defs.map(d=>`<div class="drop-slot" data-answer="${pairs.find(p=>p[1]===d)[0]}">${d}</div>`).join('')}</div><button class="pixel-btn good" id="checkDrag" style="margin-top:8px">드래그 채점</button></section>`;
+}
+function setupDragMission(){
+  let selected=null;
+  $$('.chip').forEach(ch=>{
+    ch.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',ch.dataset.term); ch.classList.add('dragging');});
+    ch.addEventListener('dragend',()=>ch.classList.remove('dragging'));
+    ch.addEventListener('click',()=>{selected=ch; toast(`${ch.dataset.term} 선택됨. 넣을 빈칸을 누르세요.`,'info');});
+  });
+  $$('.drop-slot').forEach(slot=>{
+    slot.addEventListener('dragover',e=>e.preventDefault());
+    slot.addEventListener('drop',e=>{e.preventDefault(); const t=e.dataTransfer.getData('text/plain'); placeTerm(slot,t);});
+    slot.addEventListener('click',()=>{if(selected){placeTerm(slot,selected.dataset.term); selected=null;}});
+  });
+  const btn=$('#checkDrag'); if(btn) btn.addEventListener('click',()=>{
+    const slots=$$('.drop-slot'); const ok=slots.every(s=>s.dataset.filled===s.dataset.answer);
+    if(ok){app.score+=15; saveScore(); successSound(); confetti(20); toast('드래그 미션 성공! +15점','good');} else {badSound(); toast('아직 맞지 않는 카드가 있어요. 다시 배치해 보세요.','bad');}
+    updateHud();
+  });
+}
+function placeTerm(slot,term){slot.dataset.filled=term; slot.innerHTML=`<span>${slot.textContent}</span><b style="color:#6dff72;margin-left:6px">← ${term}</b>`; clickSound();}
+function shuffle(arr){return arr.map(v=>[Math.random(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1])}
+function isExpDoneByQuestions(exp){return questionsForExp(exp).every(q=>app.answered[q.id])}
+function isExpDone(e){return !!app.answered[`EXP_${e.id}`] || isExpDoneByQuestions(e)}
+
+// =========================
+// 5. 카드 학습
+// =========================
+function cardsForCurrent(){
+  const cat=CAT_FOR_EXP[currentExp().id];
+  let cards=CARDS.filter(c=>c.cat===cat || currentExp().id===12);
+  if(!cards.length) cards=CARDS;
+  return cards;
+}
+function renderCardsPanel(){
+  const cards=cardsForCurrent();
+  app.cardIndex = ((app.cardIndex%cards.length)+cards.length)%cards.length;
+  const card=cards[app.cardIndex]; const id=`${card.cat}_${card.front}`;
+  panelBody.innerHTML = `
+    <section class="section"><h2>플래시카드</h2><p class="tiny">카드를 누르면 앞뒤가 바뀝니다. 알고 있는 카드는 완료 처리하고, 중요한 카드는 즐겨찾기하세요.</p>
+      <div class="flashcard ${app.flipped?'flipped':''}" id="flashcard"><span class="corner">${app.cardIndex+1}/${cards.length} ${app.favCards[id]?'★':''}</span>${app.flipped?card.back:card.front}</div>
+      <div class="row" style="margin-top:12px"><button class="pixel-btn alt" id="prevCard">이전</button><button class="pixel-btn good" id="flipCard">뒤집기</button><button class="pixel-btn alt" id="nextCard">다음</button><button class="pixel-btn pink" id="favCard">${app.favCards[id]?'즐겨찾기 해제':'즐겨찾기'}</button><button class="pixel-btn good" id="knowCard">외웠어요</button></div>
+      <p class="tiny">암기 완료: ${Object.keys(app.knownCards).length}/${CARDS.length}</p>
+    </section>
+    <section class="section"><h3>카드 범위</h3><p class="info-line">현재 실험: <span class="key">실험${currentExp().id} ${currentExp().title}</span></p><button class="pixel-btn ghost" id="shuffleCards">셔플</button></section>
+  `;
+  $('#flashcard').addEventListener('click',()=>{app.flipped=!app.flipped; clickSound(); renderCardsPanel();});
+  $('#flipCard').addEventListener('click',()=>{app.flipped=!app.flipped; clickSound(); renderCardsPanel();});
+  $('#prevCard').addEventListener('click',()=>{app.cardIndex--; app.flipped=false; clickSound(); renderCardsPanel();});
+  $('#nextCard').addEventListener('click',()=>{app.cardIndex++; app.flipped=false; clickSound(); renderCardsPanel();});
+  $('#shuffleCards').addEventListener('click',()=>{app.cardIndex=Math.floor(Math.random()*cards.length); app.flipped=false; toast('카드를 섞었어요.','info'); renderCardsPanel();});
+  $('#favCard').addEventListener('click',()=>{app.favCards[id]=!app.favCards[id]; localStorage.setItem('earthMoonFavs',JSON.stringify(app.favCards)); renderCardsPanel();});
+  $('#knowCard').addEventListener('click',()=>{app.knownCards[id]=true; localStorage.setItem('earthMoonCards',JSON.stringify(app.knownCards)); app.score+=5; saveScore(); successSound(); toast('암기 완료! +5점','good'); renderCardsPanel(); updateHud();});
+}
+
+// =========================
+// 6. 문제풀이
+// =========================
+function renderQuizPanel(){
+  if(!app.activeSet.length || currentExp().id===12) app.activeSet = currentExp().id===12 ? QUESTIONS : questionsForExp(currentExp());
+  app.quizOrder = clamp(app.quizOrder,0,app.activeSet.length-1);
+  const q=app.activeSet[app.quizOrder]; app.currentQuestionId=q.id;
+  panelBody.innerHTML = `
+    <section class="section"><h2>문제 풀이 존</h2><p class="tiny">범위: ${currentExp().id===12?'전체 첨부 문항':`실험${currentExp().id} 관련 문항`} · ${app.quizOrder+1}/${app.activeSet.length}</p><div class="row"><button class="pixel-btn alt" id="allQuiz">전체</button><button class="pixel-btn ghost" id="expQuiz">현재 실험</button><select id="jumpQ" class="grow">${app.activeSet.map((qq,i)=>`<option value="${i}" ${i===app.quizOrder?'selected':''}>${i+1}. ${qq.source}</option>`).join('')}</select></div></section>
+    <section class="q-card" id="qHost">${questionHtml(q)}</section>
+  `;
+  $('#allQuiz').addEventListener('click',()=>{app.activeSet=QUESTIONS; app.quizOrder=0; renderQuizPanel();});
+  $('#expQuiz').addEventListener('click',()=>{app.activeSet=questionsForExp(currentExp()); app.quizOrder=0; renderQuizPanel();});
+  $('#jumpQ').addEventListener('change',e=>{app.quizOrder=Number(e.target.value); renderQuizPanel();});
+  attachQuestionHandlers(q);
+}
+function questionHtml(q){
+  let input='';
+  if(q.type==='mc') input=q.options.map((o,i)=>`<label class="option"><input type="radio" name="ans" value="${i}">${i+1}. ${o}</label>`).join('');
+  if(q.type==='multi') input=q.options.map((o,i)=>`<label class="option"><input type="checkbox" name="ans" value="${i}">${i+1}. ${o}</label>`).join('');
+  if(q.type==='short') input=`<input type="text" id="shortAns" placeholder="답을 입력하세요">`;
+  if(q.type==='order') input=`<p class="tiny">카드를 순서대로 빈칸에 넣으세요.</p><div class="chip-box" id="orderChips">${shuffle(q.items).map(t=>`<div class="chip" draggable="true" data-term="${t}">${t}</div>`).join('')}</div><div class="slot-box" id="orderSlots" style="margin-top:8px">${q.answer.map((_,i)=>`<div class="drop-slot" data-index="${i}">${i+1}</div>`).join('')}</div><button class="pixel-btn ghost" id="resetOrder" style="margin-top:8px">순서 초기화</button>`;
+  if(q.type==='match') input=`${q.pairs.map((p,i)=>`<label>${p[0]}</label><select class="matchSelect" data-left="${p[0]}"><option value="">선택</option>${shuffle(q.pairs.map(pp=>pp[1])).map(v=>`<option value="${v}">${v}</option>`).join('')}</select>`).join('')}`;
+  return `<div class="q-title">${q.prompt}</div><div class="tiny">출처 반영: ${q.source}</div><div style="margin-top:10px">${input}</div><div class="row" style="margin-top:12px"><button class="pixel-btn good" id="checkQ">채점</button><button class="pixel-btn alt" id="prevQ">이전</button><button class="pixel-btn alt" id="nextQ">다음</button></div><div id="feedback"></div>`;
+}
+function attachQuestionHandlers(q){
+  $('#checkQ').addEventListener('click',()=>checkQuestion(q));
+  $('#prevQ').addEventListener('click',()=>{app.quizOrder=Math.max(0,app.quizOrder-1); clickSound(); renderQuizPanel();});
+  $('#nextQ').addEventListener('click',()=>{app.quizOrder=Math.min(app.activeSet.length-1,app.quizOrder+1); clickSound(); renderQuizPanel();});
+  setupOrderDnD(q);
+}
+function setupOrderDnD(q){
+  if(q.type!=='order') return;
+  let selected=null;
+  $$('#orderChips .chip').forEach(ch=>{
+    ch.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',ch.dataset.term); ch.classList.add('dragging')});
+    ch.addEventListener('dragend',()=>ch.classList.remove('dragging'));
+    ch.addEventListener('click',()=>{selected=ch; toast(`${ch.dataset.term} 선택됨. 빈칸을 누르세요.`,'info');});
+  });
+  $$('#orderSlots .drop-slot').forEach(slot=>{
+    slot.addEventListener('dragover',e=>e.preventDefault());
+    slot.addEventListener('drop',e=>{e.preventDefault(); orderPlace(slot,e.dataTransfer.getData('text/plain'));});
+    slot.addEventListener('click',()=>{if(selected){orderPlace(slot,selected.dataset.term); selected=null;}});
+  });
+  $('#resetOrder').addEventListener('click',renderQuizPanel);
+}
+function orderPlace(slot,term){slot.textContent=term; slot.dataset.value=term; clickSound();}
+function checkQuestion(q){
+  let ok=false, detail='';
+  if(q.type==='mc'){
+    const v=$('input[name="ans"]:checked'); ok=!!v && Number(v.value)===q.answer;
+  } else if(q.type==='multi'){
+    const vals=$$('input[name="ans"]:checked').map(i=>Number(i.value)).sort((a,b)=>a-b); ok=JSON.stringify(vals)===JSON.stringify([...q.answer].sort((a,b)=>a-b));
+  } else if(q.type==='short'){
+    const ans=norm($('#shortAns').value); const acc=(q.accepts||[q.answer]).map(norm);
+    if(q.keywordMin){ const count=acc.filter(k=>k && ans.includes(k)).length; ok=count>=q.keywordMin; detail=`핵심어 ${count}/${q.keywordMin}개`; }
+    else ok=acc.some(a=>ans.includes(a) || a.includes(ans));
+  } else if(q.type==='order'){
+    const vals=$$('#orderSlots .drop-slot').map(s=>s.dataset.value||''); ok=JSON.stringify(vals)===JSON.stringify(q.answer);
+  } else if(q.type==='match'){
+    const selects=$$('.matchSelect'); ok=selects.every(sel=>{const p=q.pairs.find(pp=>pp[0]===sel.dataset.left); return p && sel.value===p[1];});
+  }
+  const fb=$('#feedback');
+  if(ok){
+    if(!app.answered[q.id]){app.score+=10; app.answered[q.id]=true; localStorage.setItem('earthMoonAnswered',JSON.stringify(app.answered)); saveScore();}
+    successSound(); confetti(18); fb.innerHTML=`<div class="feedback ok">정답! ${detail}<br>${q.explain}</div>`; toast('정답입니다! +10점','good');
+  }else{
+    app.lives=Math.max(0,app.lives-1); badSound(); fb.innerHTML=`<div class="feedback no">다시 생각해 보세요. ${detail}<br><b>해설:</b> ${q.explain}</div>`; toast('오답입니다. 해설을 확인하세요.','bad');
+  }
+  updateHud();
+}
+
+// =========================
+// 7. 실험 보고서
+// =========================
+function renderReportPanel(){
+  const r=app.report[currentExp().id] || {purpose:'',process:'',result:'',discussion:''};
+  panelBody.innerHTML = `
+    <section class="section"><h2>실험 보고서</h2><p class="tiny">현재 실험 주제에 맞춰 목적·과정·결과·고찰을 작성할 수 있습니다. 저장은 브라우저에 보관되고, 파일 저장은 .txt로 내려받습니다.</p></section>
+    <section class="section"><h3>실험${currentExp().id}. ${currentExp().title}</h3>
+      <div class="report-grid">
+        <div><label>실험 목적</label><textarea id="rpPurpose" placeholder="무엇을 알아보기 위한 실험인가요?">${escapeHtml(r.purpose)}</textarea></div>
+        <div><label>실험 과정</label><textarea id="rpProcess" placeholder="조작한 변수와 관찰 방법을 쓰세요.">${escapeHtml(r.process)}</textarea></div>
+        <div><label>실험 결과</label><textarea id="rpResult" placeholder="관찰한 변화와 규칙을 쓰세요.">${escapeHtml(r.result)}</textarea></div>
+        <div><label>고찰</label><textarea id="rpDiscussion" placeholder="왜 그런 결과가 나왔는지 과학 개념으로 설명하세요.">${escapeHtml(r.discussion)}</textarea></div>
+        <div class="full row"><button class="pixel-btn good" id="saveReport">보고서 저장</button><button class="pixel-btn alt" id="downloadReport">TXT 저장</button><button class="pixel-btn pink print-keep" id="printReport">인쇄</button><button class="pixel-btn ghost" id="fillTemplate">예시 틀 넣기</button></div>
+      </div>
+    </section>
+  `;
+  $('#saveReport').addEventListener('click',saveReport);
+  $('#downloadReport').addEventListener('click',downloadReport);
+  $('#printReport').addEventListener('click',()=>{saveReport(); window.print();});
+  $('#fillTemplate').addEventListener('click',()=>{const t=templateForExp(currentExp()); $('#rpPurpose').value=t.purpose; $('#rpProcess').value=t.process; $('#rpResult').value=t.result; $('#rpDiscussion').value=t.discussion; toast('예시 틀을 넣었어요. 학생 답으로 수정해 주세요.','info');});
+}
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function getReportValues(){return {purpose:$('#rpPurpose').value, process:$('#rpProcess').value, result:$('#rpResult').value, discussion:$('#rpDiscussion').value};}
+function saveReport(){app.report[currentExp().id]=getReportValues(); localStorage.setItem('earthMoonReport',JSON.stringify(app.report)); successSound(); toast('보고서를 저장했어요.','good');}
+function downloadReport(){saveReport(); const r=getReportValues(); const text=`지구와 달의 운동 실험 보고서\n실험${currentExp().id}. ${currentExp().title}\n\n[목적]\n${r.purpose}\n\n[과정]\n${r.process}\n\n[결과]\n${r.result}\n\n[고찰]\n${r.discussion}\n`; const blob=new Blob([text],{type:'text/plain;charset=utf-8'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`실험${currentExp().id}_보고서.txt`; a.click(); URL.revokeObjectURL(a.href);}
+function templateForExp(exp){
+  const base={purpose:'',process:'',result:'',discussion:''};
+  if(exp.id===1) return {purpose:'하루 동안 태양의 위치가 어떻게 달라져 보이는지 알아본다.',process:'시각 슬라이더를 오전, 낮, 오후로 바꾸며 태양의 위치와 그림자 길이를 관찰한다.',result:'태양은 동쪽에서 떠서 남쪽 하늘을 지나 서쪽으로 지는 것처럼 보였다.',discussion:'지구가 서쪽에서 동쪽으로 자전하기 때문에 태양이 반대 방향으로 움직이는 것처럼 보인다.'};
+  if(exp.id===11) return {purpose:'계절의 변화가 생기는 까닭을 알아본다.',process:'공전 위치(계절)를 바꾸며 태양의 남중 고도와 그림자 길이를 함께 관찰한다.',result:'여름에는 태양의 남중 고도가 높아 그림자가 짧고, 겨울에는 남중 고도가 낮아 그림자가 길었다. 봄과 가을은 그 중간이었다.',discussion:'지구의 자전축이 약 23.5° 기울어진 채 공전하기 때문에 계절에 따라 태양의 남중 고도와 태양 에너지, 그림자 길이가 달라진다.'};
+  return {purpose:`${exp.title}의 핵심 규칙을 알아본다.`,process:'슬라이더와 카드를 조작하며 변화를 관찰하고 관련 문제를 푼다.',result:'관찰한 규칙을 한 문장으로 정리한다.',discussion:'결과가 나타난 까닭을 자전, 공전, 달의 공전, 자전축 기울기 중 알맞은 개념으로 설명한다.'};
+}
+
+// =========================
+// 8. 캔버스 시뮬레이션
+// =========================
+function draw(){
+  const w=canvas.clientWidth, h=canvas.clientHeight;
+  ctx.clearRect(0,0,w,h); drawBackground(ctx,w,h);
+  const exp=currentExp();
+  if([1,2].includes(exp.id)) drawDailySun(ctx,w,h);
+  else if([3,4].includes(exp.id)) drawOrbit(ctx,w,h,false);
+  else if([5,6].includes(exp.id)) drawConstellations(ctx,w,h);
+  else if([7,8].includes(exp.id)) drawMoonPhase(ctx,w,h);
+  else if([9,10].includes(exp.id)) drawMoonPosition(ctx,w,h);
+  else if(exp.id===11) drawSeasons(ctx,w,h);
+  else drawQuizStation(ctx,w,h);
+  updateParticles(ctx,w,h);
+  requestAnimationFrame(draw);
+}
+function drawBackground(c,w,h){
+  const g=c.createLinearGradient(0,0,0,h); g.addColorStop(0,'#080d1f'); g.addColorStop(.65,'#111a3a'); g.addColorStop(1,'#07101c'); c.fillStyle=g; c.fillRect(0,0,w,h);
+  c.fillStyle='#fff'; for(let i=0;i<90;i++){ const x=(i*83%Math.max(1,w)), y=(i*47%Math.max(1,h*.65)); const s=(i%3)+1; c.globalAlpha=.35+(i%5)*.1; c.fillRect(x,y,s,s);} c.globalAlpha=1;
+}
+function drawDailySun(c,w,h){
+  const ground=h*.74, left=w*.1, right=w*.9, t=app.timeOfDay, p=(t-6)/12;
+  const sx=left+(right-left)*p, sy=ground - Math.sin(p*Math.PI)*h*.45 - h*.06;
+  c.strokeStyle='#ffce31'; c.lineWidth=4; c.setLineDash([8,8]); c.beginPath(); for(let i=0;i<=60;i++){const pp=i/60; const x=left+(right-left)*pp; const y=ground-Math.sin(pp*Math.PI)*h*.45-h*.06; if(i===0)c.moveTo(x,y); else c.lineTo(x,y);} c.stroke(); c.setLineDash([]);
+  drawPixelRect(c,0,ground,w,h-ground,'#123b3e',null); drawPixelRect(c,w*.44,ground-65,36,65,'#6dff72'); drawPixelRect(c,w*.43,ground-82,58,25,'#39cc5b');
+  const shadowLen=(1-Math.sin(p*Math.PI))*130+25; c.fillStyle='#0008'; c.beginPath(); c.ellipse(w*.46+(p-.5)*shadowLen,ground+5,shadowLen,12,0,0,Math.PI*2); c.fill();
+  drawSun(c,sx,sy,30); c.fillStyle='#fff'; c.font='900 18px Courier New'; autoFitText(c,`${t}:00`,sx,sy+52,90,18,10);
+  c.fillStyle='#5ef0ff'; c.font='900 20px Courier New'; c.fillText('동',left-22,ground+30); c.fillText('남',w*.5-10,ground+30); c.fillText('서',right+8,ground+30);
+  drawEarthMini(c,w-120,h-115,55,(Date.now()/50)%360);
+  c.fillStyle='#ffd84d'; autoFitText(c,'태양은 동쪽→남쪽→서쪽으로 움직이는 것처럼 보임',w/2,36,w*.86,22,11);
+}
+function drawSun(c,x,y,r){
+  c.fillStyle='#ff7f2a'; for(let a=0;a<Math.PI*2;a+=Math.PI/4) c.fillRect(x+Math.cos(a)*(r+8)-3,y+Math.sin(a)*(r+8)-3,6,6);
+  c.fillStyle='#ffd84d'; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); c.strokeStyle='#000'; c.lineWidth=4; c.stroke();
+}
+function drawEarthMini(c,x,y,r,rot){
+  c.save(); c.translate(x,y); c.fillStyle='#2a7fff'; c.beginPath(); c.arc(0,0,r,0,Math.PI*2); c.fill(); c.strokeStyle='#000'; c.lineWidth=4; c.stroke();
+  c.rotate(rot*Math.PI/180); c.fillStyle='#6dff72'; c.fillRect(-15,-20,32,18); c.fillRect(6,3,22,24); c.fillStyle='#ff4fa3'; c.fillRect(18,-5,8,8); c.restore();
+}
+function drawOrbit(c,w,h,withSeason=true,showHeader=true,showFooter=true){
+  const cx=w*.5, cy=h*.52, rx=w*.32, ry=h*.22; drawSun(c,cx,cy,34);
+  c.strokeStyle='#5ef0ff'; c.lineWidth=4; c.beginPath(); c.ellipse(cx,cy,rx,ry,0,0,Math.PI*2); c.stroke();
+  const a=app.orbitDay*Math.PI/180; const ex=cx+Math.cos(a)*rx, ey=cy+Math.sin(a)*ry; drawTiltedEarth(c,ex,ey,36,23.5);
+  const labels=[['봄',Math.PI/2],['여름',Math.PI],['가을',Math.PI*1.5],['겨울',0]]; c.fillStyle='#fff'; labels.forEach(([txt,aa])=>autoFitText(c,txt,cx+Math.cos(aa)*rx,cy+Math.sin(aa)*ry-52,80,18,10));
+  if(showHeader){
+    c.fillStyle='#ffd84d'; autoFitText(c,`현재: ${seasonName(app.orbitDay)} · 대표 별자리 ${seasonConstellation(app.orbitDay)}`,w/2,38,w*.86,22,11);
+  }
+  if(showFooter){
+    c.fillStyle='#dce8ff'; autoFitText(c,'지구는 자전하면서 동시에 태양 주위를 공전한다.',w/2,h-38,w*.86,18,10);
+  }
+}
+function drawTiltedEarth(c,x,y,r,tilt){
+  c.save(); c.translate(x,y); c.rotate(-tilt*Math.PI/180); c.strokeStyle='#fff'; c.lineWidth=4; c.beginPath(); c.moveTo(0,-r-18); c.lineTo(0,r+18); c.stroke(); c.rotate(tilt*Math.PI/180);
+  c.fillStyle='#2a7fff'; c.beginPath(); c.arc(0,0,r,0,Math.PI*2); c.fill(); c.strokeStyle='#000'; c.lineWidth=4; c.stroke(); c.fillStyle='#6dff72'; c.fillRect(-18,-10,38,16); c.fillRect(5,8,16,18); c.restore();
+}
+function drawConstellations(c,w,h){
+  drawOrbit(c,w,h,false,false,false);
+  const visible=seasonConstellation(app.orbitDay);
+  // 계절별 대표 별자리는 태양과 같은 방향이 아니라, 지구에서 보았을 때 태양 반대쪽 밤하늘 방향에 배치합니다.
+  const pos={
+    '사자자리':[w*.5,h*.82],       // 봄: 태양 반대쪽 남쪽 하늘
+    '전갈자리':[w*.18,h*.52],      // 여름: 태양 반대쪽 남쪽 하늘
+    '페가수스자리':[w*.5,h*.16],   // 가을: 태양 반대쪽 남쪽 하늘
+    '오리온자리':[w*.82,h*.52]     // 겨울: 태양 반대쪽 남쪽 하늘
+  };
+  const cx=w*.5, cy=h*.52, rx=w*.32, ry=h*.22;
+  const a=app.orbitDay*Math.PI/180;
+  const ex=cx+Math.cos(a)*rx, ey=cy+Math.sin(a)*ry;
+  const dx=ex-cx, dy=ey-cy, len=Math.hypot(dx,dy)||1;
+  const nx=dx/len, ny=dy/len;
+  // 태양 반대쪽 방향 표시선: 학생이 '밤에 보는 방향'을 직관적으로 볼 수 있게 함
+  c.save();
+  c.strokeStyle='#ffd84d88'; c.lineWidth=3; c.setLineDash([10,8]);
+  c.beginPath(); c.moveTo(ex+nx*34,ey+ny*34); c.lineTo(ex+nx*190,ey+ny*190); c.stroke();
+  c.setLineDash([]); c.fillStyle='#ffd84d'; autoFitText(c,'태양 반대쪽 = 밤에 보이는 남쪽 하늘',ex+nx*150,ey+ny*150,220,16,9);
+  c.strokeStyle='#ff7f2a77'; c.lineWidth=2; c.setLineDash([6,8]);
+  c.beginPath(); c.moveTo(ex-nx*36,ey-ny*36); c.lineTo(cx,cy); c.stroke();
+  c.setLineDash([]); c.fillStyle='#ffb36b'; autoFitText(c,'태양 방향 별자리는 낮이라 보기 어려움',ex-nx*95,ey-ny*95,210,14,8);
+  c.restore();
+  ['사자자리','전갈자리','페가수스자리','오리온자리'].forEach(name=>drawStarPattern(c,pos[name][0],pos[name][1],name, name===visible));
+  c.fillStyle='#ffd84d'; autoFitText(c,`${seasonName(app.orbitDay)} · 밤 9시 남쪽 하늘: ${visible}`,w/2,38,w*.9,22,10);
+}
+function drawStarPattern(c,x,y,name,on){
+  const pts=[[0,0],[20,-15],[38,5],[15,14],[-12,25],[-24,2]];
+  c.strokeStyle=on?'#ffd84d':'#5ef0ff88'; c.lineWidth=on?4:2; c.beginPath(); pts.forEach((p,i)=>{if(i===0)c.moveTo(x+p[0],y+p[1]); else c.lineTo(x+p[0],y+p[1]);}); c.stroke();
+  pts.forEach(p=>{c.fillStyle=on?'#ffd84d':'#ffffffaa'; c.fillRect(x+p[0]-3,y+p[1]-3,6,6);});
+  drawPixelRect(c,x-55,y+35,120,28,on?'#ffce31':'#26325d','#000'); c.fillStyle=on?'#111':'#fff'; autoFitText(c,name,x+5,y+49,110,14,9);
+}
+function drawMoonPhase(c,w,h){
+  const cx=w*.5, cy=h*.52;
+  const sunX=w*.14, sunY=h*.25;
+  const orbitR=Math.min(w,h)*.28;
+  const day=app.moonDay;
+  const phaseA=moonPhaseAngle(day);
+
+  drawSun(c,sunX,sunY,28);
+  drawEarthMini(c,cx,cy,46,0);
+
+  // 달의 공전 궤도와 태양빛 방향
+  c.strokeStyle='#5ef0ff'; c.lineWidth=3; c.beginPath(); c.arc(cx,cy,orbitR,0,Math.PI*2); c.stroke();
+  c.strokeStyle='#fff'; c.lineWidth=4; c.beginPath(); c.moveTo(sunX+34,sunY); c.lineTo(cx-46,cy); c.stroke();
+  c.fillStyle='#fff'; autoFitText(c,'태양빛',sunX+90,sunY+28,110,14,9);
+
+  // 음력 날짜에 따른 실제 상대 위치: 삭은 태양-달-지구, 보름은 태양-지구-달
+  const a=Math.PI + phaseA;
+  const mx=cx+Math.cos(a)*orbitR;
+  const my=cy+Math.sin(a)*orbitR;
+  drawMoonDisk(c,mx,my,36,day);
+  c.fillStyle='#ffd84d';
+  autoFitText(c,moonName(day),mx,my+52,120,14,9);
+
+  // 기준 위상 표시
+  const marks=[
+    [1,'삭',Math.PI],
+    [8,'상현',Math.PI*1.5],
+    [15,'보름',Math.PI*2],
+    [22,'하현',Math.PI*.5]
+  ];
+  marks.forEach(([d,label,aa])=>{
+    const x=cx+Math.cos(aa)*orbitR, y=cy+Math.sin(aa)*orbitR;
+    c.globalAlpha=.42; drawMoonDisk(c,x,y,22,d); c.globalAlpha=1;
+    c.fillStyle='#dce8ff'; autoFitText(c,label,x,y+34,70,12,8);
+  });
+
+  // 확대 위상: 음력 1일 삭은 보이지 않음을 분명히 표시
+  drawMoonDisk(c,w*.5,h*.18,54,day);
+  c.fillStyle='#ffd84d';
+  autoFitText(c,`음력 ${day}일 · ${moonName(day)}`,w/2,h*.18+78,w*.82,22,10);
+  c.fillStyle='#dce8ff';
+  autoFitText(c,moonPhaseNote(day),w/2,h-36,w*.86,18,9);
+}
+function drawMoonDisk(c,x,y,r,day){
+  c.save();
+  const phaseA=moonPhaseAngle(day);
+  const px=Math.max(1,Math.round(r/32));
+  const dark='#171720';
+  const light='#f8f1c8';
+
+  // 바탕 원
+  c.fillStyle=dark; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill();
+
+  // 구면 모델: 보이는 반구 중 태양빛을 받는 부분만 밝게 표시
+  c.fillStyle=light;
+  for(let dy=-r; dy<=r; dy+=px){
+    for(let dx=-r; dx<=r; dx+=px){
+      const nx=(dx+px/2)/r, ny=(dy+px/2)/r;
+      const rr=nx*nx+ny*ny;
+      if(rr>1) continue;
+      const nz=Math.sqrt(1-rr);
+      const lit = nx*Math.sin(phaseA) - nz*Math.cos(phaseA);
+      if(lit>0){
+        c.fillRect(Math.round(x+dx),Math.round(y+dy),px,px);
+      }
+    }
+  }
+
+  // 삭은 관찰되지 않는 달임을 강조하기 위해 어둡고 희미하게 표현
+  if(day===1 || day>=29){
+    c.globalAlpha=.35;
+    c.strokeStyle='#f8f1c8';
+    c.lineWidth=2;
+    c.beginPath(); c.arc(x,y,r*.72,0,Math.PI*2); c.stroke();
+    c.globalAlpha=1;
+  }
+
+  c.restore();
+  c.strokeStyle='#000'; c.lineWidth=4; c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.stroke();
+}
+function moonEveningSkyPoint(day,cx,cy,r){
+  // 해가 진 직후 남쪽 하늘 관측 기준: 초승달(서쪽) → 상현달(남쪽) → 보름달(동쪽)
+  let p;
+  if(day<=3) p=.92;
+  else if(day<=8) p=.92-(day-3)/5*.42;
+  else p=.50-(day-8)/7*.42;
+  p=clamp(p,.08,.92);
+  const theta=Math.PI*(1-p);
+  return [cx+Math.cos(theta)*r, cy-Math.sin(theta)*r, p];
+}
+function drawMoonPosition(c,w,h){
+  const horizonY=h*.8, cx=w*.5, domeR=Math.min(w*.38,h*.52);
+  c.strokeStyle='#5ef0ff'; c.lineWidth=4; c.beginPath(); c.arc(cx,horizonY,domeR,Math.PI,0); c.stroke();
+  drawPixelRect(c,0,horizonY,w,h-horizonY,'#123b3e',null);
+  c.fillStyle='#5ef0ff';
+  autoFitText(c,'동쪽 하늘',cx-domeR+20,horizonY+28,120,18,10);
+  autoFitText(c,'남쪽 하늘',cx,horizonY+28,120,18,10);
+  autoFitText(c,'서쪽 하늘',cx+domeR-20,horizonY+28,120,18,10);
+  c.fillStyle='#dce8ff'; autoFitText(c,'남쪽을 바라보고 관측',cx,horizonY+62,220,16,9);
+
+  drawSun(c,cx+domeR-10,horizonY+18,18);
+  c.globalAlpha=.85; c.fillStyle='#ffd84d'; autoFitText(c,'해가 막 진 서쪽',cx+domeR-28,horizonY-18,140,15,9); c.globalAlpha=1;
+
+  c.fillStyle='#ffce31'; c.fillRect(cx-10,horizonY+84,20,20); c.fillStyle='#111'; autoFitText(c,'관측자',cx,horizonY+112,80,14,9);
+
+  const day=Math.min(app.moonDay,15);
+  const [mx,my]=moonEveningSkyPoint(day,cx,horizonY,domeR-42);
+  drawMoonDisk(c,mx,my,36,day);
+  c.fillStyle='#ffd84d'; autoFitText(c,`해가 진 직후 · 음력 ${day}일 · ${moonName(day)}`,w/2,42,w*.9,22,10);
+
+  [[3,'초승달','서쪽 하늘'],[8,'상현달','남쪽 하늘'],[15,'보름달','동쪽 하늘']].forEach(([d,n,pos])=>{
+    const [xx,yy]=moonEveningSkyPoint(d,cx,horizonY,domeR-42);
+    c.globalAlpha=.35; drawMoonDisk(c,xx,yy,24,d); c.globalAlpha=1;
+    c.strokeStyle='#ffffff88'; c.setLineDash([6,6]); c.beginPath(); c.moveTo(xx,yy+28); c.lineTo(xx,horizonY-10); c.stroke(); c.setLineDash([]);
+    autoFitText(c,`${n}
+${pos}`,xx,yy+54,110,13,8);
+  });
+
+  const panelX=w*.07, panelY=h*.12, panelW=w*.23, panelH=h*.23;
+  drawPixelRect(c,panelX,panelY,panelW,panelH,'#10172bcc','#000');
+  c.fillStyle='#ffd84d'; autoFitText(c,'위에서 본 태양-지구-달',panelX+panelW/2,panelY+18,panelW-16,15,9);
+  const pcx=panelX+panelW/2, pcy=panelY+panelH/2+8, pr=Math.min(panelW,panelH)*.28;
+  drawSun(c,pcx+pr+46,pcy,14);
+  drawEarthMini(c,pcx,pcy,20,0);
+  const ang=Math.PI*2*clamp((day-1)/28,0,1)-Math.PI/16;
+  const qx=pcx+Math.cos(ang)*pr, qy=pcy-Math.sin(ang)*pr;
+  drawMoonDisk(c,qx,qy,14,day);
+  c.strokeStyle='#ffffff88'; c.beginPath(); c.moveTo(pcx,pcy); c.lineTo(qx,qy); c.stroke();
+  c.fillStyle='#dce8ff'; autoFitText(c,'같은 시각(해가 진 직후) 비교',panelX+panelW/2,panelY+panelH-14,panelW-20,13,8);
+
+  c.fillStyle='#dce8ff';
+  autoFitText(c,'서쪽에 해가 막 진 순간을 기준으로 보면, 날짜가 지날수록 달은 서쪽→남쪽→동쪽 하늘 쪽으로 옮겨 간다.',w/2,h-34,w*.92,18,9);
+}
+function drawSeasons(c,w,h){
+  drawOrbit(c,w,h,false,true,false);
+  const tilt=23.5;
+  const season=seasonName(app.orbitDay);
+  const summer=season.includes('여름');
+  const winter=season.includes('겨울');
+  const alt=summer?70:winter?30:50;
+  const shadowLen=summer?55:winter?145:95;
+
+  // 왼쪽 패널: 남중 고도와 그림자 길이를 한 화면에 함께 제시
+  const panelX=w*.06, panelY=h*.16, panelW=w*.34, panelH=h*.40;
+  drawPixelRect(c,panelX,panelY,panelW,panelH,'#10172bcc','#000');
+  c.fillStyle='#ffd84d';
+  autoFitText(c,'남중 고도와 그림자 길이',panelX+panelW/2,panelY+22,panelW-16,17,10);
+
+  const leftX=panelX+panelW*.23;
+  const baseY=panelY+panelH*.76;
+  const skyR=Math.min(panelW,panelH)*.34;
+
+  // 지평선
+  c.strokeStyle='#6dff72'; c.lineWidth=6;
+  c.beginPath(); c.moveTo(panelX+26,baseY); c.lineTo(panelX+panelW-26,baseY); c.stroke();
+  c.fillStyle='#5ef0ff'; autoFitText(c,'남쪽 지평선',panelX+panelW*.5,baseY+24,panelW-30,14,8);
+
+  // 물체와 그림자
+  const objX=panelX+panelW*.66;
+  c.fillStyle='#9efc68'; c.fillRect(objX-6,baseY-60,12,60);
+  c.fillStyle='#ff4fa3'; c.fillRect(objX-10,baseY-66,20,8);
+  c.fillStyle='#dce8ff'; autoFitText(c,'막대',objX,baseY-78,48,12,8);
+  c.fillStyle='#0008'; c.beginPath(); c.ellipse(objX-shadowLen/2,baseY+6,shadowLen/2,9,0,0,Math.PI*2); c.fill();
+  c.strokeStyle='#dce8ff'; c.lineWidth=2; c.setLineDash([4,4]); c.beginPath(); c.moveTo(objX,baseY+14); c.lineTo(objX-shadowLen,baseY+14); c.stroke(); c.setLineDash([]);
+  c.fillStyle='#fff'; autoFitText(c,`그림자 ${shadowLen}px`,objX-shadowLen/2,baseY+32,120,13,8);
+
+  // 관측자와 남중 고도
+  c.fillStyle='#ffce31'; c.fillRect(leftX-8,baseY-18,16,18);
+  c.fillStyle='#dce8ff'; autoFitText(c,'관측자',leftX,baseY+44,60,12,8);
+  c.strokeStyle='#2fd0ff44'; c.lineWidth=2; c.beginPath(); c.arc(leftX,baseY,skyR,Math.PI,Math.PI*2); c.stroke();
+  c.strokeStyle='#ffffff66'; c.setLineDash([5,5]); c.beginPath(); c.moveTo(leftX,baseY); c.lineTo(leftX+skyR,baseY); c.stroke(); c.setLineDash([]);
+  const theta=(-alt)*Math.PI/180;
+  const sx=leftX+Math.cos(theta)*skyR;
+  const sy=baseY+Math.sin(theta)*skyR;
+  c.strokeStyle='#ffce31'; c.lineWidth=5; c.beginPath(); c.moveTo(leftX,baseY); c.lineTo(sx,sy); c.stroke();
+  drawSun(c,sx,sy,16);
+  c.fillStyle='#ffd84d'; autoFitText(c,'남중한 태양',sx,sy-26,90,13,8);
+  c.strokeStyle='#fff'; c.lineWidth=3; c.beginPath(); c.arc(leftX,baseY,36,0,theta,true); c.stroke();
+  c.fillStyle='#fff'; autoFitText(c,`${alt}°`,leftX+42,baseY-12,56,15,9);
+
+  // 관계 설명 화살표
+  c.strokeStyle='#ffce31'; c.lineWidth=3; c.setLineDash([6,6]);
+  c.beginPath(); c.moveTo(leftX+skyR*.72,baseY-skyR*.25); c.lineTo(objX-28,baseY-74); c.stroke(); c.setLineDash([]);
+  c.fillStyle='#ffd84d'; autoFitText(c,'남중 고도',leftX+skyR*.36,baseY-skyR*.55,80,13,8);
+  autoFitText(c,'그림자 길이',objX-shadowLen/2,baseY+50,100,13,8);
+  c.fillStyle='#dce8ff'; autoFitText(c,'태양이 높을수록 그림자는 짧아집니다.',panelX+panelW/2,panelY+panelH-18,panelW-24,14,8);
+
+  // 오른쪽: 계절별 지구 위치와 현재 계절 설명
+  drawTiltedEarth(c,w*.73,h*.48,70,tilt);
+  c.fillStyle='#ffd84d'; autoFitText(c,`${season} · 자전축 ${tilt}°`,w*.73,h*.48+104,w*.42,22,10);
+
+  const boxX=w*.63, boxY=h*.61, boxW=w*.25, boxH=h*.18;
+  drawPixelRect(c,boxX,boxY,boxW,boxH,'#10172bcc','#000');
+  c.fillStyle='#ffd84d'; autoFitText(c,'계절별 비교',boxX+boxW/2,boxY+18,boxW-16,15,9);
+  c.fillStyle='#dce8ff';
+  autoFitText(c,`현재 ${season.replace(' 위치','')}: 남중 고도 ${alt}°, 그림자 ${shadowLen<80?'짧음':shadowLen>120?'김':'중간'}`,boxX+boxW/2,boxY+42,boxW-18,14,8);
+  autoFitText(c,'여름 → 남중 고도 높음 → 그림자 짧음',boxX+boxW/2,boxY+68,boxW-18,14,8);
+  autoFitText(c,'겨울 → 남중 고도 낮음 → 그림자 김',boxX+boxW/2,boxY+92,boxW-18,14,8);
+
+  c.fillStyle='#dce8ff';
+  autoFitText(c,'자전축이 23.5° 기울어진 채 공전하므로 계절마다 태양의 남중 고도와 그림자 길이가 달라진다.',w/2,h-35,w*.92,18,9);
+}
+function drawQuizStation(c,w,h){
+  drawSun(c,w*.2,h*.25,34); drawEarthMini(c,w*.5,h*.52,70,(Date.now()/60)%360); drawMoonDisk(c,w*.74,h*.35,36,app.moonDay);
+  drawPixelRect(c,w*.28,h*.72,w*.44,60,'#ffce31','#000'); c.fillStyle='#111'; autoFitText(c,'QUIZ STATION',w*.5,h*.72+30,w*.4,28,12);
+  c.fillStyle='#dce8ff'; autoFitText(c,'오른쪽 문제 탭에서 첨부 평가 문항을 모두 풀 수 있어요.',w/2,h*.86,w*.86,18,9);
+}
+function updateParticles(c,w,h){
+  particles=particles.filter(p=>p.life>0);
+  particles.forEach(p=>{p.life--; p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; c.fillStyle=p.color; c.fillRect(p.x,p.y,p.size,p.size);});
+}
+
+// =========================
+// 9. 모달과 초기화
+// =========================
+$('#helpBtn').addEventListener('click',()=>{
+  $('#modalContent').innerHTML=`<ul><li><b>실험 탭</b>: 12개 실험을 선택하고 슬라이더로 현상을 조작합니다.</li><li><b>카드 탭</b>: 앞뒤 뒤집기 카드로 개념을 암기합니다. 셔플·즐겨찾기·완료 추적을 지원합니다.</li><li><b>문제 탭</b>: 첨부된 지구와 달의 운동, 계절의 변화 평가 문항을 객관식·주관식·순서 배열·짝짓기 형태로 풉니다.</li><li><b>보고서 탭</b>: 실험 목적·과정·결과·고찰을 작성하고 저장, TXT 다운로드, 인쇄할 수 있습니다.</li><li>모바일·태블릿에서는 화면이 위아래 1열로 자동 전환됩니다.</li></ul>`;
+  $('#modalBack').style.display='flex'; clickSound();
+});
+$('#closeModal').addEventListener('click',()=>{$('#modalBack').style.display='none'; clickSound();});
+$('#modalBack').addEventListener('click',e=>{if(e.target.id==='modalBack') $('#modalBack').style.display='none';});
+$('#muteBtn').addEventListener('click',()=>{muted=!muted; $('#muteBtn').textContent=muted?'SOUND OFF':'SOUND ON'; toast(muted?'소리를 껐어요.':'소리를 켰어요.','info');});
+
+function init(){resize(); renderTabs(); render(); draw(); setInterval(updateHud,500); toast('레트로 과학 탐험 시작!','info');}
+init();
+</script>
+</body>
+</html>
